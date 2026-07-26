@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.juntroy.dormdrop.mapper.GoodsMapper">
+
+    <resultMap id="BaseResultMap" type="com.juntroy.dormdrop.domain.Goods">
+            <id property="id" column="id" jdbcType="INTEGER"/>
+            <result property="merchantId" column="merchantId" jdbcType="BIGINT"/>
+            <result property="goodsName" column="goodsName" jdbcType="VARCHAR"/>
+            <result property="goodsImg" column="goodsImg" jdbcType="VARCHAR"/>
+            <result property="goodsPrice" column="goodsPrice" jdbcType="DECIMAL"/>
+            <result property="soldNum" column="soldNum" jdbcType="INTEGER"/>
+            <result property="remainNum" column="remainNum" jdbcType="INTEGER"/>
+            <result property="goodsTime" column="goodsTime" jdbcType="TIMESTAMP"/>
+            <result property="goodsShelf" column="goodsShelf" jdbcType="INTEGER"/>
+            <result property="goodsDesc" column="goodsDesc" jdbcType="VARCHAR"/>
+            <result property="status" column="status" jdbcType="INTEGER"/>
+            <result property="goodsClass" column="goodsClass" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,merchantId,goodsName,
+        goodsImg,goodsPrice,soldNum,
+        remainNum,goodsTime,goodsShelf,
+        goodsDesc,status,goodsClass
+    </sql>
+    <update id="clineGoods">
+        update goods set status = 1 where id = #{id}
+    </update>
+</mapper>

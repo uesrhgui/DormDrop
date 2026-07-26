@@ -1,0 +1,206 @@
+package com.juntroy.dormdrop.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.juntroy.dormdrop.common.ErrorCode;
+import com.juntroy.dormdrop.domain.Goods;
+import com.juntroy.dormdrop.domain.Goodsclass;
+import com.juntroy.dormdrop.domain.User;
+import com.juntroy.dormdrop.exception.BusinessException;
+import com.juntroy.dormdrop.mapper.GoodsclassMapper;
+import com.juntroy.dormdrop.mapper.UserMapper;
+import com.juntroy.dormdrop.request.GoodsSearchRequest;
+import com.juntroy.dormdrop.request.UpdateGoodsRequest;
+import com.juntroy.dormdrop.request.UpdateGoodsTimeRequest;
+import com.juntroy.dormdrop.request.vo.GetGoodsVo;
+import com.juntroy.dormdrop.service.GoodsService;
+import com.juntroy.dormdrop.mapper.GoodsMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+/**
+* @author juntroy
+* @description 针对表【goods(商品表)】的数据库操作Service实现
+* @createDate 2025-11-16 21:37:30
+*/
+@Service
+public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
+    implements GoodsService{
+
+    @Resource
+    private GoodsMapper goodsMapper;
+    @Resource
+    private GoodsclassMapper goodsclassMapper;
+    @Resource
+    private UserMapper userMapper;
+
+    @Override
+    public Page<Goods> search(GoodsSearchRequest goodsSearchRequest) {
+        int pageNum = goodsSearchRequest.getPageNum();
+        int pageSize = goodsSearchRequest.getPageSize();
+        if (pageNum <= 0 || pageSize <= 0){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数长度错误");
+        }
+        if (pageSize > 50){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请求页面长度过长");
+        }
+        int goodsClass = goodsSearchRequest.getGoodsClass();
+        Goodsclass byId = goodsclassMapper.selectById(goodsClass);
+        if (byId == null){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
+        }
+        QueryWrapper<Goods> goodsQueryWrapper = new QueryWrapper<>();
+        goodsQueryWrapper.eq("goodsClass", goodsClass);
+        goodsQueryWrapper.ne("status", 1);
+        if (goodsSearchRequest.getGoodsName() != null){
+            goodsQueryWrapper.like("goodsName", goodsSearchRequest.getGoodsName());
+        }
+        return this.page(new Page<>(pageNum, pageSize), goodsQueryWrapper);
+    }
+
+    @Override
+    public List<Goods> myGoods(Long id, String goodsName) {
+        QueryWrapper<Goods> goodsQueryWrapper = new QueryWrapper<>();
+        goodsQueryWrapper.eq("merchantId", id);
+        if (goodsName != null){
+            goodsQueryWrapper.like("goodsName", goodsName);
+        }
+        return this.list(goodsQueryWrapper);
+    }
+
+    @Override
+    public Boolean updateGoods(UpdateGoodsRequest updateRequest) {
+        QueryWrapper<Goods> goodsQueryWrapper = new QueryWrapper<>();
+        goodsQueryWrapper.eq("id", updateRequest.getId());
+
+        Goods byId = this.getById(updateRequest.getId());
+        Date goodsTimeByDB = byId.getGoodsTime();
+        Integer goodsShelfByDB = byId.getGoodsShelf();
+
+        Integer status = updateRequest.getStatus();
+        if (status != null) {
+            if (status == 1 && byId.getStatus() == 0){
+                return goodsMapper.clineGoods(updateRequest.getId());
+            }
+            byId.setStatus(status);
+        }
+
+        Date goodsTime = updateRequest.getGoodsTime();
+        if (goodsTime !=  null){
+            if (goodsTime.getTime() > System.currentTimeMillis()){
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间错误");
+            }
+            byId.setGoodsTime(goodsTime);
+        }
+
+        Integer goodsShelf = updateRequest.getGoodsShelf();
+        if (goodsShelf != null) {
+            if (goodsShelf <= 0){
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+            }
+            if (goodsTime != null && isExpired(goodsTime, goodsShelf)){
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+            }else if (goodsTime == null && goodsTimeByDB != null && isExpired(goodsTimeByDB, goodsShelf)){
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+            }
+            byId.setGoodsShelf(goodsShelf);
+        } else if (goodsTime != null && isExpired(goodsTime, goodsShelfByDB)){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+        }
+
+        String goodsDesc = updateRequest.getGoodsDesc();
+        if (goodsDesc != null) {
+            byId.setGoodsDesc(goodsDesc);
+        }
+
+        Integer remainNum = updateRequest.getRemainNum();
+        if (remainNum != null) {
+            if (remainNum <= 0){
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品剩余数量错误");
+            }
+            byId.setRemainNum(remainNum);
+        }
+
+        int update = goodsMapper.updateById(byId);
+        return update > 0;
+    }
+
+    @Override
+    public Boolean updateTime(UpdateGoodsTimeRequest updateRequest) {
+        if (updateRequest.getGoodsTime() == null){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间错误");
+        }
+        //如果日期大于今天
+        if (updateRequest.getGoodsTime().getTime() > System.currentTimeMillis()){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间错误");
+        }
+        if (updateRequest.getGoodsShelf() == null){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+        }
+        if (updateRequest.getGoodsShelf() <= 0){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+        }
+        if (isExpired(updateRequest.getGoodsTime(), updateRequest.getGoodsShelf())){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+        }
+        QueryWrapper<Goods> goodsQueryWrapper = new QueryWrapper<>();
+        goodsQueryWrapper.eq("id", updateRequest.getId());
+        Goods byId = this.getById(updateRequest.getId());
+        byId.setGoodsTime(updateRequest.getGoodsTime());
+        byId.setGoodsShelf(updateRequest.getGoodsShelf());
+        int update = goodsMapper.updateById(byId);
+        return update > 0;
+    }
+
+    @Override
+    public GetGoodsVo getGoodsById(Integer id) {
+        Goods goods = goodsMapper.selectById(id);
+        if (goods == null){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品不存在");
+        }
+        if (goods.getStatus() == 1){
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已下架");
+        }
+        Long merchantId = goods.getMerchantId();
+        User user = userMapper.selectById(merchantId);
+        GetGoodsVo getGoodsVo = new GetGoodsVo();
+        getGoodsVo.setId(goods.getId());
+        getGoodsVo.setMerchantName(user.getUsername());
+        getGoodsVo.setMerchantImg(user.getAvatarUrl());
+        getGoodsVo.setGoodsName(goods.getGoodsName());
+        getGoodsVo.setGoodsImg(goods.getGoodsImg());
+        getGoodsVo.setGoodsPrice(goods.getGoodsPrice());
+        getGoodsVo.setSoldNum(goods.getSoldNum());
+        getGoodsVo.setRemainNum(goods.getRemainNum());
+        getGoodsVo.setGoodsTime(goods.getGoodsTime());
+        getGoodsVo.setGoodsShelf(goods.getGoodsShelf());
+        getGoodsVo.setGoodsDesc(goods.getGoodsDesc());
+        return getGoodsVo;
+    }
+
+    /**
+     * 判断商品是否已过期
+     *
+     * @param createDate 创建时间
+     * @param expireDays 过期天数
+     * @return 是否已过期
+     */
+    private boolean isExpired(Date createDate, long expireDays) {
+        // 避免调用 toInstant()，改用 getTime() 获取毫秒数
+        long createTime = createDate.getTime();
+        long now = System.currentTimeMillis();
+        long expireMillis = TimeUnit.DAYS.toMillis(expireDays);
+
+        // 逻辑：当前时间 - 创建时间 > 过期毫秒数 → 过期
+        return (now - createTime) > expireMillis;
+    }
+}
+
+
+
+

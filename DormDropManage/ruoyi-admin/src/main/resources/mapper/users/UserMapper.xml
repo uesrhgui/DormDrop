@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.users.mapper.UserMapper">
+    
+    <resultMap type="User" id="UserResult">
+        <result property="id"    column="id"    />
+        <result property="username"    column="username"    />
+        <result property="userAccount"    column="userAccount"    />
+        <result property="avatarUrl"    column="avatarUrl"    />
+        <result property="gender"    column="gender"    />
+        <result property="userPassword"    column="userPassword"    />
+        <result property="phone"    column="phone"    />
+        <result property="score"    column="score"    />
+        <result property="userStatus"    column="userStatus"    />
+        <result property="createTime"    column="createTime"    />
+        <result property="updateTime"    column="updateTime"    />
+        <result property="isDelete"    column="isDelete"    />
+        <result property="userRole"    column="userRole"    />
+        <result property="academicNumber"    column="academicNumber"    />
+        <result property="tags"    column="tags"    />
+    </resultMap>
+
+    <sql id="selectUserVo">
+        select id, username, userAccount, avatarUrl, gender, userPassword, phone, score, userStatus, createTime, updateTime, isDelete, userRole, academicNumber, tags from user
+    </sql>
+
+    <select id="selectUserList" parameterType="User" resultMap="UserResult">
+        <include refid="selectUserVo"/>
+        <where>  
+            <if test="username != null  and username != ''"> and username like concat('%', #{username}, '%')</if>
+            <if test="userAccount != null  and userAccount != ''"> and userAccount = #{userAccount}</if>
+            <if test="userRole != null "> and userRole = #{userRole}</if>
+            <if test="academicNumber != null  and academicNumber != ''"> and academicNumber = #{academicNumber}</if>
+        </where>
+    </select>
+    
+    <select id="selectUserById" parameterType="Long" resultMap="UserResult">
+        <include refid="selectUserVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertUser" parameterType="User" useGeneratedKeys="true" keyProperty="id">
+        insert into user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="username != null">username,</if>
+            <if test="userAccount != null">userAccount,</if>
+            <if test="avatarUrl != null">avatarUrl,</if>
+            <if test="gender != null">gender,</if>
+            <if test="userPassword != null">userPassword,</if>
+            <if test="phone != null">phone,</if>
+            <if test="score != null">score,</if>
+            <if test="userStatus != null">userStatus,</if>
+            <if test="createTime != null">createTime,</if>
+            <if test="updateTime != null">updateTime,</if>
+            <if test="isDelete != null">isDelete,</if>
+            <if test="userRole != null">userRole,</if>
+            <if test="academicNumber != null">academicNumber,</if>
+            <if test="tags != null">tags,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="username != null">#{username},</if>
+            <if test="userAccount != null">#{userAccount},</if>
+            <if test="avatarUrl != null">#{avatarUrl},</if>
+            <if test="gender != null">#{gender},</if>
+            <if test="userPassword != null">#{userPassword},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="score != null">#{score},</if>
+            <if test="userStatus != null">#{userStatus},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+            <if test="userRole != null">#{userRole},</if>
+            <if test="academicNumber != null">#{academicNumber},</if>
+            <if test="tags != null">#{tags},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUser" parameterType="User">
+        update user
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="username != null">username = #{username},</if>
+            <if test="userAccount != null">userAccount = #{userAccount},</if>
+            <if test="avatarUrl != null">avatarUrl = #{avatarUrl},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="userPassword != null">userPassword = #{userPassword},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="userStatus != null">userStatus = #{userStatus},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+            <if test="updateTime != null">updateTime = #{updateTime},</if>
+            <if test="isDelete != null">isDelete = #{isDelete},</if>
+            <if test="userRole != null">userRole = #{userRole},</if>
+            <if test="academicNumber != null">academicNumber = #{academicNumber},</if>
+            <if test="tags != null">tags = #{tags},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="pass">
+        update user set userRole = 2 where id = #{id}
+    </update>
+
+    <delete id="deleteUserById" parameterType="Long">
+        delete from user where id = #{id}
+    </delete>
+
+    <delete id="deleteUserByIds" parameterType="String">
+        delete from user where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

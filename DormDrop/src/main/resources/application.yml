@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: DormDrop
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/dormdrop
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:your_password}
+
+#  session:
+#    timeout: 86400
+#    store-type: redis
+
+#  data:
+#    redis:
+#      host: 127.0.0.1
+#      database: 5
+#      port: 6379
+
+  ai:
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: ${API_KEY}
+      chat:
+        options:
+          model: qwen-max-latest
+#logging:
+#  level:
+#    org.springframework.ai.chat.client.advisor: debug
+#    com.juntroy.closefriendserver: debug
+
+server:
+  port: 80
+  servlet:
+    context-path:
+    session:
+      cookie:
+        domain:
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDelete
+      logic-delete-value: 1
+      logic-not-delete-value: 0

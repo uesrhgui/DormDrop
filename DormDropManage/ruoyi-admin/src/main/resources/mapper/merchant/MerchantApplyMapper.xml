@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.merchant.mapper.MerchantApplyMapper">
+    
+    <resultMap type="MerchantApply" id="MerchantApplyResult">
+        <result property="id"    column="id"    />
+        <result property="applicantId"    column="applicantId"    />
+        <result property="applyTime"    column="applyTime"    />
+        <result property="handleTime"    column="handleTime"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectMerchantApplyVo">
+        select id, applicantId, applyTime, handleTime, status from merchantApply
+    </sql>
+
+    <select id="selectMerchantApplyList" parameterType="MerchantApply" resultMap="MerchantApplyResult">
+        <include refid="selectMerchantApplyVo"/>
+        <where>  
+            <if test="applicantId != null "> and applicantId = #{applicantId}</if>
+        </where>
+        order by id  desc
+    </select>
+    
+    <select id="selectMerchantApplyById" parameterType="Long" resultMap="MerchantApplyResult">
+        <include refid="selectMerchantApplyVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMerchantApply" parameterType="MerchantApply" useGeneratedKeys="true" keyProperty="id">
+        insert into merchantApply
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applicantId != null">applicantId,</if>
+            <if test="applyTime != null">applyTime,</if>
+            <if test="handleTime != null">handleTime,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applicantId != null">#{applicantId},</if>
+            <if test="applyTime != null">#{applyTime},</if>
+            <if test="handleTime != null">#{handleTime},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMerchantApply" parameterType="MerchantApply">
+        update merchantApply
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="applicantId != null">applicantId = #{applicantId},</if>
+            <if test="applyTime != null">applyTime = #{applyTime},</if>
+            <if test="handleTime != null">handleTime = #{handleTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="reject">
+        update merchantApply set status = '申请驳回' where id = #{id} and applicantId = #{applicantId}
+    </update>
+    <update id="pass">
+        update merchantApply set status = '申请通过' where id = #{id}
+    </update>
+
+    <delete id="deleteMerchantApplyById" parameterType="Long">
+        delete from merchantApply where id = #{id}
+    </delete>
+
+    <delete id="deleteMerchantApplyByIds" parameterType="String">
+        delete from merchantApply where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

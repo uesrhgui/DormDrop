@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.juntroy.dormdrop.mapper.GoodsapplyMapper">
+
+    <resultMap id="BaseResultMap" type="com.juntroy.dormdrop.domain.Goodsapply">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="applicantId" column="applicantId" jdbcType="BIGINT"/>
+        <result property="goodsName" column="goodsName" jdbcType="VARCHAR"/>
+        <result property="goodsImg" column="goodsImg" jdbcType="VARCHAR"/>
+        <result property="goodsPrice" column="goodsPrice" jdbcType="DECIMAL"/>
+        <result property="goodsNum" column="goodsNum" jdbcType="INTEGER"/>
+        <result property="goodsTime" column="goodsTime" jdbcType="TIMESTAMP"/>
+        <result property="goodsShelf" column="goodsShelf" jdbcType="INTEGER"/>
+        <result property="goodsDesc" column="goodsDesc" jdbcType="VARCHAR"/>
+        <result property="applyTime" column="applyTime" jdbcType="TIMESTAMP"/>
+        <result property="handleTime" column="handleTime" jdbcType="TIMESTAMP"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="goodsClass" column="goodsClass" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,applicantId,goodsName,
+        goodsImg,goodsPrice,goodsNum,
+        goodsTime,goodsShelf,goodsDesc,
+        applyTime,handleTime,status,goodsClass
+    </sql>
+</mapper>

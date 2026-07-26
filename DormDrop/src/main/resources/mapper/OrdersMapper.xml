@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.juntroy.dormdrop.mapper.OrdersMapper">
+
+    <resultMap id="BaseResultMap" type="com.juntroy.dormdrop.domain.Orders">
+            <id property="id" column="id" jdbcType="INTEGER"/>
+            <result property="userId" column="userId" jdbcType="BIGINT"/>
+            <result property="goodsId" column="goodsId" jdbcType="INTEGER"/>
+            <result property="orderNum" column="orderNum" jdbcType="INTEGER"/>
+            <result property="totalPrice" column="totalPrice" jdbcType="DECIMAL"/>
+            <result property="address" column="addressId" jdbcType="VARCHAR"/>
+            <result property="merchantId" column="merchantId" jdbcType="BIGINT"/>
+            <result property="orderTime" column="orderTime" jdbcType="TIMESTAMP"/>
+            <result property="payTime" column="payTime" jdbcType="TIMESTAMP"/>
+            <result property="finishTime" column="finishTime" jdbcType="TIMESTAMP"/>
+            <result property="orderState" column="orderState" jdbcType="VARCHAR"/>
+            <result property="remark" column="remark" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,userId,goodsId,
+        orderNum,totalPrice,addressId,
+        merchantId,orderTime,payTime,
+        finishTime,orderState,remark
+    </sql>
+    <update id="cancel">
+        update orders set orderState = '已取消' where id = #{id}
+    </update>
+    <update id="confirm">
+        update orders set orderState = '已完成',finishTime = now() where id = #{id}
+    </update>
+    <update id="pay">
+        update orders set orderState = '待发货',payTime = now() where id = #{id}
+    </update>
+</mapper>
