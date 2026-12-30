@@ -110,20 +110,20 @@ DormDrop/
 
 ### 1. 数据库初始化
 
-全新部署可直接执行完整初始化脚本（包含建库、全部业务表和可选初始化数据）：
+全新部署可直接执行完整初始化脚本（已包含建库、全部业务表与字段以及可选初始化数据，无需再执行 `V2` ~ `V6`）：
 
 ```bash
-mysql -u root -p < sql/dormdrop.sql
+mysql -u root -p < sql/V1_dormdrop_init.sql
 ```
 
-如果数据库已经存在旧业务表，只需执行增量脚本：
+如果数据库已经存在旧业务表，按顺序执行缺失的增量脚本即可：
 
 ```bash
-mysql -u root -p dormdrop < sql/favorite_search.sql
-mysql -u root -p dormdrop < sql/chat.sql
-mysql -u root -p dormdrop < sql/lostfound.sql
-mysql -u root -p dormdrop < sql/exchange.sql
-mysql -u root -p dormdrop < sql/auction.sql
+mysql -u root -p dormdrop < sql/V2_favorite_search.sql
+mysql -u root -p dormdrop < sql/V3_chat.sql
+mysql -u root -p dormdrop < sql/V4_lostfound.sql
+mysql -u root -p dormdrop < sql/V5_exchange.sql
+mysql -u root -p dormdrop < sql/V6_auction.sql
 ```
 
 完整脚本内附可选的测试账号（首次创建数据时会插入）：
