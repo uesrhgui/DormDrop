@@ -2,6 +2,7 @@
   <van-tabbar v-model="active" @change="onChange" class="safe-area-bottom">
     <van-tabbar-item name="home" icon="home-o" title="首页"></van-tabbar-item>
     <van-tabbar-item name="order" icon="orders-o" title="订单页"></van-tabbar-item>
+    <van-tabbar-item name="lost-found" icon="bulb-o" title="失物招领"></van-tabbar-item>
     <van-tabbar-item name="chat" icon="chat-o" title="AI对话"></van-tabbar-item>
     <van-tabbar-item name="profile" icon="user-o" title="个人页"></van-tabbar-item>
   </van-tabbar>

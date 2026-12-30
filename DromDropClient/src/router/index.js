@@ -22,6 +22,9 @@ const UserPasswordUpdate = () => import('../views/UserPasswordUpdate.vue');
 const MyFavorites = () => import('../views/MyFavorites.vue');
 const ChatList = () => import('../views/ChatList.vue');
 const ChatWindow = () => import('../views/ChatWindow.vue');
+const LostFoundList = () => import('../views/LostFoundList.vue');
+const LostFoundDetail = () => import('../views/LostFoundDetail.vue');
+const LostFoundPublish = () => import('../views/LostFoundPublish.vue');
 // 后台管理页面
 const AdminLogin = () => import('../views/admin/AdminLogin.vue');
 const AdminLayout = () => import('../views/admin/AdminLayout.vue');
@@ -163,6 +166,24 @@ const routes = [
     meta: { showTabbar: false }
   },
   {
+    path: '/lost-found',
+    name: 'LostFoundList',
+    component: LostFoundList,
+    meta: { showTabbar: true }
+  },
+  {
+    path: '/lost-found-detail',
+    name: 'LostFoundDetail',
+    component: LostFoundDetail,
+    meta: { showTabbar: false }
+  },
+  {
+    path: '/lost-found-publish',
+    name: 'LostFoundPublish',
+    component: LostFoundPublish,
+    meta: { showTabbar: false }
+  },
+  {
     path: '/admin/login',
     name: 'AdminLogin',
     component: AdminLogin,
@@ -230,7 +251,7 @@ router.beforeEach((to, from, next) => {
     } catch (error) {
       next('/admin/login');
     }
-  } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites' || to.path === '/chat-list' || to.path === '/chat-window') {
+  } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites' || to.path === '/chat-list' || to.path === '/chat-window' || to.path === '/lost-found' || to.path === '/lost-found-detail' || to.path === '/lost-found-publish') {
     const user = localStorage.getItem('user');
     if (!user) {
       next('/login');

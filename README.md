@@ -55,6 +55,7 @@ DormDrop/
 | 🎯 商品推荐 | 首页基于协同过滤（下单、收藏、搜索记录）生成个性化推荐 |
 | 💬 买卖家聊天 | 商品详情/订单发起聊天，支持文字与图片消息，我的消息列表 |
 | 📷 送达拍照 | 商家送达时可拍照上传，照片自动发送到聊天框 |
+| 🔍 失物招领 | 商家与普通用户发布失物招领/寻物求助，支持拍照上传图片、评论和联系方式展示 |
 | 📦 订单系统 | 下单购买、订单查看、订单状态跟踪 |
 | 🏪 商家功能 | 商家申请入驻、商品上架/管理、订单处理 |
 | 🤖 AI 助手 | 多模型 AI 对话（支持 Qwen、DeepSeek、Kimi 等）|
@@ -107,18 +108,29 @@ DormDrop/
 
 ### 1. 数据库初始化
 
+全新部署可直接执行完整初始化脚本（包含建库、全部业务表和可选初始化数据）：
+
 ```bash
-# 创建数据库
-mysql -u root -p -e "CREATE DATABASE dormdrop CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-
-# 创建收藏表与搜索记录表（收藏、个性化推荐功能需要）
-mysql -u root -p dormdrop < sql/favorite_search.sql
-
-# 创建聊天会话表与消息表（买卖家聊天、送达拍照功能需要）
-mysql -u root -p dormdrop < sql/chat.sql
+mysql -u root -p < sql/dormdrop.sql
 ```
 
-在 `dormdrop` 数据库中准备业务表（`user`、`avatar`、`students`、`goods`、`goodsClass`、`goodsApply`、`merchantApply`、`orders`），并确保存在至少一个 `userRole = 0` 的管理员账号。
+如果数据库已经存在旧业务表，只需执行增量脚本：
+
+```bash
+mysql -u root -p dormdrop < sql/favorite_search.sql
+mysql -u root -p dormdrop < sql/chat.sql
+mysql -u root -p dormdrop < sql/lostfound.sql
+```
+
+完整脚本内附可选的测试账号（首次创建数据时会插入）：
+
+| 账号 | 密码 | 角色 |
+|------|------|------|
+| `admin` | `admin123` | 管理员（`userRole = 0`） |
+| `merchant` | `12345678` | 商家（`userRole = 2`） |
+| `user1` | `12345678` | 普通用户（`userRole = 1`） |
+
+同时初始化了商品分类和用于注册校验的示例学号（`2025001` ~ `2025003`）。
 
 ### 2. 启动后端服务
 

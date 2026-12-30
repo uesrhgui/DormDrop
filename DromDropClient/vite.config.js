@@ -47,6 +47,11 @@ export default defineConfig({
       '/im': {
         target: 'http://localhost:80',
         changeOrigin: true,
+      },
+      // 代理失物招领相关的API请求
+      '/lostfound': {
+        target: 'http://localhost:80',
+        changeOrigin: true,
       }
     }
   }
