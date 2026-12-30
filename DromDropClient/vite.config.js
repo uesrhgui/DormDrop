@@ -32,6 +32,16 @@ export default defineConfig({
       '/model': {
         target: 'http://localhost:80',
         changeOrigin: true,
+      },
+      // 代理后台管理相关的API请求
+      '/admin': {
+        target: 'http://localhost:80',
+        changeOrigin: true,
+      },
+      // 代理收藏相关的API请求
+      '/favorite': {
+        target: 'http://localhost:80',
+        changeOrigin: true,
       }
     }
   }

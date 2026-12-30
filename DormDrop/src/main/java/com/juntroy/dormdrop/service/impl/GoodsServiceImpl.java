@@ -10,6 +10,7 @@ import com.juntroy.dormdrop.domain.User;
 import com.juntroy.dormdrop.exception.BusinessException;
 import com.juntroy.dormdrop.mapper.GoodsclassMapper;
 import com.juntroy.dormdrop.mapper.UserMapper;
+import com.juntroy.dormdrop.request.AdminGoodsListRequest;
 import com.juntroy.dormdrop.request.GoodsSearchRequest;
 import com.juntroy.dormdrop.request.UpdateGoodsRequest;
 import com.juntroy.dormdrop.request.UpdateGoodsTimeRequest;
@@ -17,8 +18,10 @@ import com.juntroy.dormdrop.request.vo.GetGoodsVo;
 import com.juntroy.dormdrop.service.GoodsService;
 import com.juntroy.dormdrop.mapper.GoodsMapper;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -181,6 +184,125 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         getGoodsVo.setGoodsShelf(goods.getGoodsShelf());
         getGoodsVo.setGoodsDesc(goods.getGoodsDesc());
         return getGoodsVo;
+    }
+
+    @Override
+    public Page<Goods> adminList(AdminGoodsListRequest request) {
+        int pageNum = request.getPageNum();
+        int pageSize = request.getPageSize();
+        if (pageNum <= 0 || pageSize <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数长度错误");
+        }
+        if (pageSize > 50) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请求页面长度过长");
+        }
+        return this.page(new Page<>(pageNum, pageSize), buildAdminQueryWrapper(request));
+    }
+
+    @Override
+    public List<Goods> adminListAll(AdminGoodsListRequest request) {
+        return this.list(buildAdminQueryWrapper(request));
+    }
+
+    @Override
+    public Boolean adminAdd(Goods goods) {
+        if (goods == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请求不能为空");
+        }
+        if (goods.getMerchantId() == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商家ID不能为空");
+        }
+        if (userMapper.selectById(goods.getMerchantId()) == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商家不存在");
+        }
+        if (StringUtils.isBlank(goods.getGoodsName())) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品名称不能为空");
+        }
+        if (StringUtils.isBlank(goods.getGoodsImg())) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品图片不能为空");
+        }
+        if (goods.getGoodsPrice() == null || goods.getGoodsPrice().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品价格错误");
+        }
+        if (goods.getRemainNum() == null || goods.getRemainNum() <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品剩余数量错误");
+        }
+        if (goods.getGoodsShelf() == null || goods.getGoodsShelf() <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+        }
+        if (goods.getGoodsTime() == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间不能为空");
+        }
+        if (goods.getGoodsClass() == null || goodsclassMapper.selectById(goods.getGoodsClass()) == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
+        }
+        goods.setId(null);
+        if (goods.getSoldNum() == null) {
+            goods.setSoldNum(0);
+        }
+        if (goods.getStatus() == null) {
+            goods.setStatus(0);
+        }
+        return this.save(goods);
+    }
+
+    @Override
+    public Boolean adminUpdate(Goods goods) {
+        if (goods == null || goods.getId() == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品ID不能为空");
+        }
+        Goods oldGoods = this.getById(goods.getId());
+        if (oldGoods == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "商品不存在");
+        }
+        if (goods.getMerchantId() != null && userMapper.selectById(goods.getMerchantId()) == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商家不存在");
+        }
+        if (goods.getGoodsPrice() != null && goods.getGoodsPrice().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品价格错误");
+        }
+        if (goods.getRemainNum() != null && goods.getRemainNum() < 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品剩余数量错误");
+        }
+        if (goods.getSoldNum() != null && goods.getSoldNum() < 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已售数错误");
+        }
+        if (goods.getGoodsShelf() != null && goods.getGoodsShelf() <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+        }
+        if (goods.getGoodsClass() != null && goodsclassMapper.selectById(goods.getGoodsClass()) == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
+        }
+        return goodsMapper.updateById(goods) > 0;
+    }
+
+    @Override
+    public Boolean adminDelete(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请选择要删除的商品");
+        }
+        return this.removeByIds(ids);
+    }
+
+    private QueryWrapper<Goods> buildAdminQueryWrapper(AdminGoodsListRequest request) {
+        QueryWrapper<Goods> goodsQueryWrapper = new QueryWrapper<>();
+        if (request == null) {
+            return goodsQueryWrapper;
+        }
+        if (request.getMerchantId() != null) {
+            goodsQueryWrapper.eq("merchantId", request.getMerchantId());
+        }
+        if (StringUtils.isNotBlank(request.getGoodsName())) {
+            goodsQueryWrapper.like("goodsName", request.getGoodsName());
+        }
+        if (request.getGoodsClass() != null) {
+            goodsQueryWrapper.eq("goodsClass", request.getGoodsClass());
+        }
+        if (request.getStatus() != null) {
+            goodsQueryWrapper.eq("status", request.getStatus());
+        }
+        goodsQueryWrapper.orderByDesc("id");
+        return goodsQueryWrapper;
     }
 
     /**

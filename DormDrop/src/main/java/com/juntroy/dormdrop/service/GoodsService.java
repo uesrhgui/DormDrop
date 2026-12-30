@@ -3,6 +3,7 @@ package com.juntroy.dormdrop.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.juntroy.dormdrop.domain.Goods;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.juntroy.dormdrop.request.AdminGoodsListRequest;
 import com.juntroy.dormdrop.request.GoodsSearchRequest;
 import com.juntroy.dormdrop.request.UpdateGoodsRequest;
 import com.juntroy.dormdrop.request.UpdateGoodsTimeRequest;
@@ -26,4 +27,14 @@ public interface GoodsService extends IService<Goods> {
     Boolean updateTime(UpdateGoodsTimeRequest updateRequest);
 
     GetGoodsVo getGoodsById(Integer id);
+
+    Page<Goods> adminList(AdminGoodsListRequest request);
+
+    List<Goods> adminListAll(AdminGoodsListRequest request);
+
+    Boolean adminAdd(Goods goods);
+
+    Boolean adminUpdate(Goods goods);
+
+    Boolean adminDelete(List<Integer> ids);
 }

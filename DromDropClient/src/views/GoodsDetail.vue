@@ -40,13 +40,18 @@
       
       <!-- 下单按钮 -->
       <van-action-bar>
-        <van-action-bar-icon icon="chat-o" text="客服" disabled />
+        <van-action-bar-icon
+          :icon="isFavorite ? 'star' : 'star-o'"
+          :color="isFavorite ? '#ff976a' : ''"
+          :text="favoriteLoading ? '...' : (isFavorite ? '已收藏' : '收藏')"
+          @click="toggleFavorite"
+        />
         <van-action-bar-icon icon="cart-o" text="购物车" disabled />
         <van-action-bar-icon icon="shop-o" text="店铺" disabled />
         <van-action-bar-button type="warning" text="加入购物车" />
-        <van-action-bar-button 
-          type="danger" 
-          text="立即购买" 
+        <van-action-bar-button
+          type="danger"
+          text="立即购买"
           @click="showOrderPanel = true"
         />
       </van-action-bar>
@@ -134,6 +139,10 @@ const goodsDetail = ref({
   merchantImg: ''
 })
 
+// 收藏状态
+const isFavorite = ref(false)
+const favoriteLoading = ref(false)
+
 // 返回上一页
 const goBack = () => {
   router.back()
@@ -169,6 +178,7 @@ const getGoodsDetail = async () => {
     
     if (data.code === 0) {
       goodsDetail.value = data.data
+      getFavoriteStatus(goodsDetail.value.id || goodsId)
     } else {
       showToast(data.message || '获取商品详情失败')
       // 使用模拟数据
@@ -179,6 +189,60 @@ const getGoodsDetail = async () => {
     showToast('获取商品详情失败')
     // 使用模拟数据
     useMockData(goodsId)
+  }
+}
+
+// 获取商品收藏状态
+const getFavoriteStatus = async (goodsId) => {
+  if (!goodsId) return
+  try {
+    const response = await fetch(`/favorite/status?goodsId=${goodsId}`, {
+      method: 'GET',
+      credentials: 'include'
+    })
+    const data = await response.json()
+    if (checkAuthError(data)) return
+    if (data.code === 0) {
+      isFavorite.value = Boolean(data.data)
+    }
+  } catch (error) {
+    console.error('获取收藏状态失败:', error)
+  }
+}
+
+// 收藏/取消收藏
+const toggleFavorite = async () => {
+  if (favoriteLoading.value) return
+  const goodsId = goodsDetail.value.id || Number(route.query.id)
+  if (!goodsId) {
+    showToast('商品ID不存在')
+    return
+  }
+  favoriteLoading.value = true
+  try {
+    const action = isFavorite.value ? 'cancel' : 'add'
+    const response = await fetch(`/favorite/${action}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify({ goodsId })
+    })
+    const data = await response.json()
+    if (checkAuthError(data)) return
+    if (data.code === 0) {
+      isFavorite.value = !isFavorite.value
+      showToast(isFavorite.value ? '收藏成功' : '已取消收藏')
+    } else {
+      const errorMsg = data.description && data.description.trim() !== '' ? data.description : data.message
+      showToast(errorMsg || '操作失败')
+    }
+  } catch (error) {
+    console.error('收藏操作失败:', error)
+    showToast('操作失败，请重试')
+  } finally {
+    favoriteLoading.value = false
   }
 }
 

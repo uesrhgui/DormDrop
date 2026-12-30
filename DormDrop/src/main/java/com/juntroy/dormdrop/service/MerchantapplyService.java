@@ -1,7 +1,9 @@
 package com.juntroy.dormdrop.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.juntroy.dormdrop.domain.Merchantapply;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.juntroy.dormdrop.request.AdminMerchantapplyListRequest;
 
 import java.util.List;
 
@@ -17,4 +19,12 @@ public interface MerchantapplyService extends IService<Merchantapply> {
     List<Merchantapply> searchMerchantsByUserId(Long userId);
 
     Boolean cancel(Integer id, Long userId);
+
+    Page<Merchantapply> adminList(AdminMerchantapplyListRequest request);
+
+    List<Merchantapply> adminListAll(AdminMerchantapplyListRequest request);
+
+    Boolean pass(Integer id);
+
+    Boolean reject(Integer id);
 }

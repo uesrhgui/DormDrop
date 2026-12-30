@@ -15,6 +15,30 @@
       </van-search>
     <div class="content">
 
+      <!-- 为你推荐 -->
+      <div class="recommend-section" v-if="recommendList.length > 0">
+        <div class="recommend-header">
+          <h3 class="recommend-title">为你推荐</h3>
+          <span class="recommend-tip">根据你的搜索、收藏和购买偏好生成</span>
+        </div>
+        <div class="recommend-list">
+          <div
+            v-for="goods in recommendList"
+            :key="goods.id"
+            class="recommend-card"
+            @click="goToGoodsDetail(goods.id)"
+          >
+            <div class="recommend-img-container">
+              <img :src="goods.goodsImg" :alt="goods.goodsName" class="recommend-img" />
+            </div>
+            <div class="recommend-info">
+              <h4 class="recommend-name">{{ goods.goodsName }}</h4>
+              <div class="recommend-price">¥{{ goods.goodsPrice }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 商品分类 -->
       <div class="category-container">
         <div 
@@ -83,6 +107,7 @@ const hasMore = ref(true)
 const currentPage = ref(1)
 const pageSize = ref(20)
 const searchKeyword = ref('') // 搜索关键词
+const recommendList = ref([]) // 推荐商品列表
 
 // 检查40100错误并跳转登录页
 const checkAuthError = (data) => {
@@ -92,6 +117,25 @@ const checkAuthError = (data) => {
     return true
   }
   return false
+}
+
+// 获取为你推荐商品
+const getRecommendList = async () => {
+  try {
+    const response = await fetch('/goods/recommend?size=10', {
+      method: 'GET',
+      credentials: 'include'
+    })
+    const data = await response.json()
+
+    if (checkAuthError(data)) return
+
+    if (data.code === 0) {
+      recommendList.value = data.data || []
+    }
+  } catch (error) {
+    console.error('获取推荐商品失败:', error)
+  }
 }
 
 // 获取商品分类
@@ -224,6 +268,7 @@ const useMockData = () => {
 
 onMounted(() => {
   getCategories()
+  getRecommendList()
 })
 </script>
 
@@ -240,6 +285,83 @@ onMounted(() => {
 /* 搜索框样式 */
 .van-search {
   margin-bottom: 15px;
+}
+
+/* 为你推荐样式 */
+.recommend-section {
+  margin-bottom: 16px;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.recommend-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.recommend-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: #1d2129;
+}
+
+.recommend-tip {
+  font-size: 11px;
+  color: #86909c;
+}
+
+.recommend-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.recommend-list::-webkit-scrollbar {
+  display: none;
+}
+
+.recommend-card {
+  width: 108px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.recommend-img-container {
+  width: 108px;
+  height: 108px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #f2f3f5;
+  margin-bottom: 6px;
+}
+
+.recommend-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recommend-name {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 4px 0;
+  color: #1d2129;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recommend-price {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ee0a24;
 }
 
 /* 分类样式 */

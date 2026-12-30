@@ -1,6 +1,6 @@
 <p align="center">
   <h1 align="center">🏠 DormDrop</h1>
-  <p align="center">校园宿舍电商平台 — 基于 Spring Boot + Vue 3 的移动端电商应用</p>
+  <p align="center">校园宿舍电商平台 — 基于 Spring Boot + Vue 3 的电商应用</p>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 ## 📖 项目简介
 
-DormDrop 是一个面向校园宿舍场景的电商平台，支持用户浏览商品、下单购买、商家入驻管理等功能，并集成了 AI 智能对话助手。项目采用前后端分离架构，包含用户端、商家端和管理后台三个子系统。
+DormDrop 是一个面向校园宿舍场景的电商平台，支持用户浏览商品、下单购买、商家入驻管理等功能，并集成了 AI 智能对话助手。项目采用前后端分离架构，包含用户端和管理后台，后端统一由 DormDrop 提供服务，前端统一在 DromDropClient 中构建。
 
 > 本项目为 Spring 框架课程结课作业。
 
@@ -22,52 +22,54 @@ DormDrop 是一个面向校园宿舍场景的电商平台，支持用户浏览�
 
 ```
 DormDrop/
-├── DromDropClient/          # 用户端前端（Vue 3 + Vite）
+├── DromDropClient/          # 前端（Vue 3 + Vite）
 │   ├── src/
-│   │   ├── views/           # 页面组件
+│   │   ├── views/           # 页面组件（用户端 + admin/ 管理后台）
 │   │   ├── components/      # 公共组件
+│   │   ├── api/             # 接口封装（admin.js 为后台管理接口）
+│   │   ├── utils/           # 工具函数
 │   │   └── router/          # 路由配置
 │   └── package.json
-├── DormDrop/                # 主后端服务（Spring Boot）
-│   ├── src/main/java/com/juntroy/dormdrop/
-│   │   ├── controller/      # API 控制器
-│   │   ├── service/         # 业务逻辑层
-│   │   ├── mapper/          # 数据访问层
-│   │   ├── domain/          # 实体类
-│   │   ├── ai/              # AI 模块
-│   │   └── util/            # 工具类
-│   └── pom.xml
-└── DormDropManage/          # 管理后台（RuoYi 框架）
-    ├── ruoyi-admin/         # 管理端主模块
-    ├── ruoyi-system/        # 系统模块
-    ├── ruoyi-framework/     # 框架模块
-    ├── ruoyi-common/        # 通用模块
-    ├── ruoyi-quartz/        # 定时任务模块
-    ├── ruoyi-generator/     # 代码生成模块
-    ├── ruoyi-ui/            # 管理端前端（Vue + Element UI）
-    └── sql/                 # 数据库脚本
+└── DormDrop/                # 后端服务（Spring Boot）
+    ├── src/main/java/com/juntroy/dormdrop/
+    │   ├── controller/      # API 控制器（含 Admin* 后台管理接口）
+    │   ├── service/         # 业务逻辑层
+    │   ├── mapper/          # 数据访问层
+    │   ├── domain/          # 实体类
+    │   ├── request/         # 请求参数与 VO
+    │   ├── ai/              # AI 模块
+    │   ├── common/          # 通用响应、异常码、配置
+    │   └── util/            # 工具类
+    └── pom.xml
 ```
 
 ## ✨ 功能模块
 
-### 用户端（DromDropClient）
+### 用户端（DromDropClient，路径 `/home`）
 
 | 模块 | 功能 |
 |------|------|
 | 👤 用户管理 | 注册、登录、个人信息编辑、密码修改 |
 | 🛍️ 商品浏览 | 商品列表展示、分类筛选、商品详情 |
+| ❤️ 商品收藏 | 商品详情页收藏/取消收藏、我的收藏列表 |
+| 🎯 商品推荐 | 首页基于协同过滤（下单、收藏、搜索记录）生成个性化推荐 |
 | 📦 订单系统 | 下单购买、订单查看、订单状态跟踪 |
 | 🏪 商家功能 | 商家申请入驻、商品上架/管理、订单处理 |
 | 🤖 AI 助手 | 多模型 AI 对话（支持 Qwen、DeepSeek、Kimi 等）|
 
-### 管理后台（DormDropManage）
+### 管理后台（DromDropClient，路径 `/admin/login`）
 
-基于 [RuoYi](https://gitee.com/y_project/RuoYi-Vue) 框架，提供完整的后台管理功能：
-- 用户管理、角色管理、菜单管理
-- 数据字典、参数配置
-- 操作日志、登录日志
-- 定时任务、代码生成
-- 服务监控、缓存监控
+后台已从若依框架重构并融合进主后端与前端，使用系统 `user` 表中 `userRole = 0` 的账号登录：
+
+| 模块 | 功能 |
+|------|------|
+| 📊 数据概览 | 客户、商品、待处理申请、订单数量统计 |
+| 🛒 商品管理 | 商品分页查询、新增、修改、批量删除、导出 |
+| 📝 商品申请 | 商品申请列表、详情查看、审核通过/拒绝、导出 |
+| 🏪 商家申请 | 商家申请列表、审核通过（自动升级为商家角色）/拒绝、导出 |
+| 👥 客户管理 | 客户分页查询、新增、修改、批量删除、导出 |
+
+> 后台管理说明：产品审核通过后会自动写入 `goods` 表；商家申请通过后会将对应用户的 `userRole` 更新为 `2`（商家）。
 
 ## 🛠️ 技术栈
 
@@ -77,7 +79,8 @@ DormDrop/
 |------|------|------|
 | Vue | 3.5 | 渐进式 JavaScript 框架 |
 | Vite | 6.0 | 前端构建工具 |
-| Vant | 4.9 | 移动端 UI 组件库 |
+| Vant | 4.9 | 移动端 UI 组件库（用户端） |
+| Element Plus | 2.x | 后台管理 UI 组件库 |
 | Vue Router | 4.6 | 前端路由 |
 
 ### 后端
@@ -87,18 +90,9 @@ DormDrop/
 | Spring Boot | 3.4.11 | 主框架 |
 | MyBatis-Plus | 3.5.14 | ORM 框架 |
 | Spring AI | 1.0.1 | AI 集成框架 |
+| Apache POI | 5.4.1 | 后台数据导出 |
 | MySQL | 8.0 | 关系型数据库 |
-| Sa-Token / JWT | — | 用户认证与授权 |
-
-### 管理后台
-
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| RuoYi-Vue | 3.9.0 | 快速开发框架 |
-| Spring Boot | 3.5.4 | 主框架 |
-| MyBatis | 3.0.4 | ORM 框架 |
-| Druid | 1.2.23 | 数据库连接池 |
-| SpringDoc | 2.8.9 | API 文档 |
+| Session | — | 用户与管理员认证 |
 
 ## 🚀 快速开始
 
@@ -115,11 +109,13 @@ DormDrop/
 # 创建数据库
 mysql -u root -p -e "CREATE DATABASE dormdrop CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
 
-# 导入管理后台 SQL
-mysql -u root -p dormdrop < DormDropManage/sql/ry_20250522.sql
+# 创建收藏表与搜索记录表（收藏、个性化推荐功能需要）
+mysql -u root -p dormdrop < sql/favorite_search.sql
 ```
 
-### 2. 启动主后端服务
+在 `dormdrop` 数据库中准备业务表（`user`、`avatar`、`students`、`goods`、`goodsClass`、`goodsApply`、`merchantApply`、`orders`），并确保存在至少一个 `userRole = 0` 的管理员账号。
+
+### 2. 启动后端服务
 
 ```bash
 cd DormDrop
@@ -133,28 +129,15 @@ mvn spring-boot:run
 # 服务运行在 http://localhost:80
 ```
 
-### 3. 启动管理后台
-
-```bash
-cd DormDropManage
-
-# 配置
-export DB_USERNAME=root
-export DB_PASSWORD=your_password
-export TOKEN_SECRET=your_random_secret_key
-
-mvn spring-boot:run
-# 服务运行在 http://localhost:8080
-```
-
-### 4. 启动用户端前端
+### 3. 启动前端
 
 ```bash
 cd DromDropClient
 
 npm install
 npm run dev
-# 访问 http://localhost:5173
+# 用户端访问 http://localhost:5173
+# 管理后台访问 http://localhost:5173/admin/login
 ```
 
 ## ⚙️ 配置说明
@@ -166,8 +149,6 @@ npm run dev
 | `DB_USERNAME` | 数据库用户名 | `root` |
 | `DB_PASSWORD` | 数据库密码 | — |
 | `API_KEY` | 阿里云 DashScope API Key | — |
-| `TOKEN_SECRET` | JWT 令牌密钥 | — |
-| `UPLOAD_PATH` | 文件上传路径 | `./uploadPath` |
 
 ## 📸 页面展示
 
@@ -180,14 +161,14 @@ npm run dev
 
 ### 管理后台
 
-- 基于 RuoYi 框架的完整后台管理系统
+- **数据概览** — 平台数据统计
+- **商品管理** — 商品增删改查与导出
+- **商品申请 / 商家申请** — 入驻与上架审核
+- **客户管理** — 客户信息维护
 
 ## 📝 License
 
 本项目仅供学习交流使用。
-
-- 用户端前端 (`DromDropClient/`) 和后端 (`DormDrop/`) 为原创代码
-- 管理后台 (`DormDropManage/`) 基于 [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue) 框架，遵循其原始许可协议
 
 ## 👤 作者
 

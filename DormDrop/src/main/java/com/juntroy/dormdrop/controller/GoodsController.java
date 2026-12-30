@@ -15,6 +15,8 @@ import com.juntroy.dormdrop.request.UpdateGoodsTimeRequest;
 import com.juntroy.dormdrop.request.vo.GetGoodsVo;
 import com.juntroy.dormdrop.service.GoodsService;
 import com.juntroy.dormdrop.service.GoodsclassService;
+import com.juntroy.dormdrop.service.RecommendService;
+import com.juntroy.dormdrop.service.SearchRecordService;
 import com.juntroy.dormdrop.service.UserService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +40,10 @@ public class GoodsController {
     private UserService userService;
     @Resource
     private GoodsclassService goodsclassService;
+    @Resource
+    private SearchRecordService searchRecordService;
+    @Resource
+    private RecommendService recommendService;
 
     /**
      * 浏览商品
@@ -55,7 +61,10 @@ public class GoodsController {
         if (goodsSearchRequest.getGoodsClass() == null){
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品类型不能为空");
         }
-        return ResultUtils.success(goodsService.search(goodsSearchRequest));
+        Page<Goods> goodsPage = goodsService.search(goodsSearchRequest);
+        searchRecordService.addSearchRecord(loginUser.getId(), goodsSearchRequest.getGoodsName(),
+                goodsSearchRequest.getGoodsClass());
+        return ResultUtils.success(goodsPage);
     }
 
     /**
@@ -139,5 +148,17 @@ public class GoodsController {
             throw new BusinessException(ErrorCode.NOT_LOGIN);
         }
         return ResultUtils.success(goodsclassService.list());
+    }
+
+    /**
+     * 首页个性化商品推荐
+     */
+    @GetMapping("/recommend")
+    public BaseResponse<List<Goods>> recommend(Integer size, HttpServletRequest request) {
+        User loginUser = userService.getLoginUser(request);
+        if (loginUser == null){
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        return ResultUtils.success(recommendService.recommend(loginUser.getId(), size));
     }
 }

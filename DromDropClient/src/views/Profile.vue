@@ -18,6 +18,7 @@
       <!-- 功能菜单卡片 -->
       <div class="card" v-if="user">
         <van-cell title="个人信息" :value="user.username" is-link to="/user-info" class="cell-item" />
+        <van-cell title="我的收藏" is-link to="/my-favorites" class="cell-item" />
         <van-cell title="申请成为商家" is-link to="/merchant-application" class="cell-item" />
         <van-cell 
           v-if="user.userRole === 2" 

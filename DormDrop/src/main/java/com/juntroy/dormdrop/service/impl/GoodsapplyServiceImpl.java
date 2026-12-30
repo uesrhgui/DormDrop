@@ -1,22 +1,33 @@
 package com.juntroy.dormdrop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.juntroy.dormdrop.common.ErrorCode;
+import com.juntroy.dormdrop.domain.Goods;
 import com.juntroy.dormdrop.domain.Goodsapply;
 import com.juntroy.dormdrop.domain.Goodsclass;
 import com.juntroy.dormdrop.exception.BusinessException;
+import com.juntroy.dormdrop.mapper.GoodsMapper;
+import com.juntroy.dormdrop.request.AdminGoodsapplyListRequest;
 import com.juntroy.dormdrop.request.GoodsAddRequest;
+import com.juntroy.dormdrop.request.vo.AdminGoodsapplyVo;
 import com.juntroy.dormdrop.service.GoodsapplyService;
 import com.juntroy.dormdrop.mapper.GoodsapplyMapper;
 import com.juntroy.dormdrop.service.GoodsclassService;
 import com.juntroy.dormdrop.util.imgUploadUtil;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static com.juntroy.dormdrop.util.imgUploadUtil.deleteImg;
@@ -31,6 +42,8 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         implements GoodsapplyService {
     @Resource
     private GoodsapplyMapper goodsapplyMapper;
+    @Resource
+    private GoodsMapper goodsMapper;
     @Resource
     private GoodsclassService goodsclassService;
 
@@ -156,6 +169,148 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         deleteImg(applicantId + "/" + imgName);
 
         return this.updateById(goodsapply);
+    }
+
+    @Override
+    public Page<AdminGoodsapplyVo> adminList(AdminGoodsapplyListRequest request) {
+        int pageNum = request.getPageNum();
+        int pageSize = request.getPageSize();
+        if (pageNum <= 0 || pageSize <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数长度错误");
+        }
+        if (pageSize > 50) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请求页面长度过长");
+        }
+        Page<Goodsapply> applyPage = this.page(new Page<>(pageNum, pageSize), buildAdminQueryWrapper(request));
+        Page<AdminGoodsapplyVo> voPage = new Page<>(applyPage.getCurrent(), applyPage.getSize(), applyPage.getTotal());
+        voPage.setRecords(toVoList(applyPage.getRecords()));
+        return voPage;
+    }
+
+    @Override
+    public List<AdminGoodsapplyVo> adminListAll(AdminGoodsapplyListRequest request) {
+        return toVoList(this.list(buildAdminQueryWrapper(request)));
+    }
+
+    @Override
+    public AdminGoodsapplyVo adminDetail(Integer id) {
+        if (id == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "申请ID不能为空");
+        }
+        Goodsapply apply = this.getById(id);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "申请不存在");
+        }
+        AdminGoodsapplyVo vo = new AdminGoodsapplyVo();
+        BeanUtils.copyProperties(apply, vo);
+        Goodsclass goodsclass = goodsclassService.getById(apply.getGoodsClass());
+        if (goodsclass != null) {
+            vo.setGoodsType(goodsclass.getName());
+        }
+        return vo;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean pass(Integer id) {
+        if (id == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "申请ID不能为空");
+        }
+        Goodsapply apply = this.getById(id);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "申请不存在");
+        }
+        if (!"待处理".equals(apply.getStatus())) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "该申请已处理");
+        }
+        QueryWrapper<Goodsapply> wrapper = new QueryWrapper<>();
+        wrapper.eq("id", id);
+        wrapper.eq("status", "待处理");
+        Goodsapply updateApply = new Goodsapply();
+        updateApply.setStatus("申请通过");
+        updateApply.setHandleTime(new Date());
+        if (!this.update(updateApply, wrapper)) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "该申请已处理");
+        }
+        Goods goods = new Goods();
+        goods.setMerchantId(apply.getApplicantId());
+        goods.setGoodsName(apply.getGoodsName());
+        goods.setGoodsImg(apply.getGoodsImg());
+        goods.setGoodsPrice(apply.getGoodsPrice());
+        goods.setSoldNum(0);
+        goods.setRemainNum(apply.getGoodsNum());
+        goods.setGoodsTime(apply.getGoodsTime());
+        goods.setGoodsShelf(apply.getGoodsShelf());
+        goods.setGoodsDesc(apply.getGoodsDesc());
+        goods.setGoodsClass(apply.getGoodsClass());
+        goods.setStatus(0);
+        return goodsMapper.insert(goods) > 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean reject(Integer id) {
+        if (id == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "申请ID不能为空");
+        }
+        Goodsapply apply = this.getById(id);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "申请不存在");
+        }
+        if (!"待处理".equals(apply.getStatus())) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "该申请已处理");
+        }
+        QueryWrapper<Goodsapply> wrapper = new QueryWrapper<>();
+        wrapper.eq("id", id);
+        wrapper.eq("status", "待处理");
+        Goodsapply updateApply = new Goodsapply();
+        updateApply.setStatus("申请驳回");
+        updateApply.setHandleTime(new Date());
+        updateApply.setGoodsImg("http://localhost:80/upload/已删除.jpg");
+        if (!this.update(updateApply, wrapper)) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "该申请已处理");
+        }
+        String goodsImg = apply.getGoodsImg();
+        if (StringUtils.isNotBlank(goodsImg) && goodsImg.contains("/")) {
+            String imgName = goodsImg.substring(goodsImg.lastIndexOf("/") + 1);
+            if (!"已删除.jpg".equals(imgName)) {
+                deleteImg(apply.getApplicantId() + "/" + imgName);
+            }
+        }
+        return true;
+    }
+
+    private QueryWrapper<Goodsapply> buildAdminQueryWrapper(AdminGoodsapplyListRequest request) {
+        QueryWrapper<Goodsapply> queryWrapper = new QueryWrapper<>();
+        if (request == null) {
+            return queryWrapper;
+        }
+        if (request.getApplicantId() != null) {
+            queryWrapper.eq("applicantId", request.getApplicantId());
+        }
+        if (StringUtils.isNotBlank(request.getStatus())) {
+            queryWrapper.eq("status", request.getStatus());
+        }
+        if (StringUtils.isNotBlank(request.getGoodsName())) {
+            queryWrapper.like("goodsName", request.getGoodsName());
+        }
+        queryWrapper.orderByDesc("id");
+        return queryWrapper;
+    }
+
+    private List<AdminGoodsapplyVo> toVoList(List<Goodsapply> applyList) {
+        Map<Integer, String> classMap = new HashMap<>();
+        for (Goodsclass goodsclass : goodsclassService.list()) {
+            classMap.put(goodsclass.getId(), goodsclass.getName());
+        }
+        List<AdminGoodsapplyVo> voList = new ArrayList<>();
+        for (Goodsapply apply : applyList) {
+            AdminGoodsapplyVo vo = new AdminGoodsapplyVo();
+            BeanUtils.copyProperties(apply, vo);
+            vo.setGoodsType(classMap.get(apply.getGoodsClass()));
+            voList.add(vo);
+        }
+        return voList;
     }
 
     /**
