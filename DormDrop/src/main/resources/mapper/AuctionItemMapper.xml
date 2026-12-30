@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.juntroy.dormdrop.mapper.AuctionItemMapper">
+
+    <resultMap id="BaseResultMap" type="com.juntroy.dormdrop.domain.AuctionItem">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="merchantId" column="merchantId" jdbcType="BIGINT"/>
+        <result property="goodsId" column="goodsId" jdbcType="INTEGER"/>
+        <result property="goodsName" column="goodsName" jdbcType="VARCHAR"/>
+        <result property="goodsImg" column="goodsImg" jdbcType="VARCHAR"/>
+        <result property="goodsDesc" column="goodsDesc" jdbcType="VARCHAR"/>
+        <result property="startPrice" column="startPrice" jdbcType="DECIMAL"/>
+        <result property="minIncrement" column="minIncrement" jdbcType="DECIMAL"/>
+        <result property="expectedPrice" column="expectedPrice" jdbcType="DECIMAL"/>
+        <result property="currentPrice" column="currentPrice" jdbcType="DECIMAL"/>
+        <result property="highestBidderId" column="highestBidderId" jdbcType="BIGINT"/>
+        <result property="highestBidTime" column="highestBidTime" jdbcType="TIMESTAMP"/>
+        <result property="endTime" column="endTime" jdbcType="TIMESTAMP"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="orderId" column="orderId" jdbcType="INTEGER"/>
+        <result property="settleTime" column="settleTime" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,merchantId,goodsId,goodsName,goodsImg,goodsDesc,startPrice,minIncrement,
+        expectedPrice,currentPrice,highestBidderId,highestBidTime,endTime,status,orderId,settleTime,createTime
+    </sql>
+</mapper>

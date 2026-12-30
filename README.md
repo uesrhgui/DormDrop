@@ -54,6 +54,7 @@ DormDrop/
 | ❤️ 商品收藏 | 商品详情页收藏/取消收藏、我的收藏列表 |
 | 🎯 商品推荐 | 首页基于协同过滤（下单、收藏、搜索记录）生成个性化推荐 |
 | 🔄 以物换物 | 商品可填写换物备注（如“可用XXX交换”），通过聊天框发送文字/图片协商交换 |
+| 🔨 拍卖专区 | 商家发布拍卖（起拍价/最低加价/预估价/截止时间），用户出价竞拍；到期自动为最高出价人生成待付款订单，达到预估价商家可提前截止 |
 | 💬 买卖家聊天 | 商品详情/订单发起聊天，支持文字与图片消息，我的消息列表 |
 | 📷 送达拍照 | 商家送达时可拍照上传，照片自动发送到聊天框 |
 | 🔍 失物招领 | 商家与普通用户发布失物招领/寻物求助，支持拍照上传图片、评论和联系方式展示 |
@@ -122,6 +123,7 @@ mysql -u root -p dormdrop < sql/favorite_search.sql
 mysql -u root -p dormdrop < sql/chat.sql
 mysql -u root -p dormdrop < sql/lostfound.sql
 mysql -u root -p dormdrop < sql/exchange.sql
+mysql -u root -p dormdrop < sql/auction.sql
 ```
 
 完整脚本内附可选的测试账号（首次创建数据时会插入）：

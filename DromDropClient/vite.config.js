@@ -52,6 +52,11 @@ export default defineConfig({
       '/lostfound': {
         target: 'http://localhost:80',
         changeOrigin: true,
+      },
+      // 代理拍卖相关的API请求
+      '/auction': {
+        target: 'http://localhost:80',
+        changeOrigin: true,
       }
     }
   }

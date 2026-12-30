@@ -15,6 +15,12 @@
       </van-search>
     <div class="content">
 
+      <!-- 拍卖专区入口 -->
+      <div class="auction-banner" @click="router.push('/auction-list')">
+        <span class="auction-banner-title">🔨 拍卖专区</span>
+        <span class="auction-banner-desc">参与竞拍 / 商家发布拍卖 ›</span>
+      </div>
+
       <!-- 为你推荐 -->
       <div class="recommend-section" v-if="recommendList.length > 0">
         <div class="recommend-header">
@@ -288,6 +294,29 @@ onMounted(() => {
 /* 搜索框样式 */
 .van-search {
   margin-bottom: 15px;
+}
+
+/* 拍卖专区入口 */
+.auction-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #ff976a, #ee0a24);
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.auction-banner-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.auction-banner-desc {
+  font-size: 12px;
+  opacity: 0.9;
 }
 
 /* 为你推荐样式 */
