@@ -63,6 +63,7 @@
         </el-table-column>
         <el-table-column prop="goodsShelf" label="保质期(天)" width="100" align="center" />
         <el-table-column prop="goodsDesc" label="商品说明" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="exchangeNote" label="换物备注" min-width="140" show-overflow-tooltip />
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 0 ? 'success' : 'info'">
@@ -136,6 +137,16 @@
         <el-form-item label="商品说明" prop="goodsDesc">
           <el-input v-model="form.goodsDesc" type="textarea" :rows="3" placeholder="请输入商品说明" />
         </el-form-item>
+        <el-form-item label="换物备注" prop="exchangeNote">
+          <el-input
+            v-model="form.exchangeNote"
+            type="textarea"
+            :rows="2"
+            maxlength="500"
+            show-word-limit
+            placeholder="如：可用XXX交换"
+          />
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -189,6 +200,7 @@ const defaultForm = () => ({
   goodsTime: '',
   goodsShelf: 1,
   goodsDesc: '',
+  exchangeNote: '',
   goodsClass: null,
   status: 0
 })
@@ -266,6 +278,7 @@ const handleEdit = async (row) => {
     const data = await getAdminGoods(row.id)
     Object.assign(form, data)
     form.goodsTime = formatDate(data.goodsTime)
+    form.exchangeNote = data.exchangeNote || ''
     dialogVisible.value = true
   } catch (error) {
     ElMessage.error(error.message || '获取商品详情失败')

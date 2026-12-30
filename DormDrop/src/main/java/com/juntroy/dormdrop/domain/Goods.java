@@ -66,6 +66,11 @@ public class Goods {
     private String goodsDesc;
 
     /**
+     * 换物备注（如：可用XXX交换）
+     */
+    private String exchangeNote;
+
+    /**
      * 状态 0 正常 1 已下架
      */
     private Integer status;

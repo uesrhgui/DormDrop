@@ -14,6 +14,7 @@
         <result property="goodsTime" column="goodsTime" jdbcType="TIMESTAMP"/>
         <result property="goodsShelf" column="goodsShelf" jdbcType="INTEGER"/>
         <result property="goodsDesc" column="goodsDesc" jdbcType="VARCHAR"/>
+        <result property="exchangeNote" column="exchangeNote" jdbcType="VARCHAR"/>
         <result property="applyTime" column="applyTime" jdbcType="TIMESTAMP"/>
         <result property="handleTime" column="handleTime" jdbcType="TIMESTAMP"/>
         <result property="status" column="status" jdbcType="VARCHAR"/>
@@ -25,6 +26,6 @@
         ,applicantId,goodsName,
         goodsImg,goodsPrice,goodsNum,
         goodsTime,goodsShelf,goodsDesc,
-        applyTime,handleTime,status,goodsClass
+        exchangeNote,applyTime,handleTime,status,goodsClass
     </sql>
 </mapper>

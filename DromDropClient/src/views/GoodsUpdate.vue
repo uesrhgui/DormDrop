@@ -105,6 +105,16 @@
             autosize
           />
         </van-cell-group>
+
+        <!-- 换物备注 -->
+        <van-cell-group>
+          <van-field
+            v-model="form.exchangeNote"
+            label="换物备注"
+            placeholder="如：可用XXX交换（选填）"
+            maxlength="500"
+          />
+        </van-cell-group>
         
         <!-- 商品状态 -->
         <van-cell-group>
@@ -186,6 +196,7 @@ const form = ref({
   goodsTime: '',
   goodsShelf: 1,
   goodsDesc: '',
+  exchangeNote: '',
   status: '0' // 0:正常 1:已下架
 })
 
@@ -257,6 +268,7 @@ const getGoodsDetail = async () => {
         goodsTime: formatDate(goods.goodsTime),
         goodsShelf: goods.goodsShelf || 1,
         goodsDesc: goods.goodsDesc || '',
+        exchangeNote: goods.exchangeNote || '',
         status: goods.status !== undefined ? goods.status.toString() : '0'
       }
     } else {
@@ -354,6 +366,7 @@ const onSubmit = async () => {
       remainNum: parseInt(form.value.remainNum),
       goodsShelf: parseInt(form.value.goodsShelf),
       goodsDesc: form.value.goodsDesc,
+      exchangeNote: form.value.exchangeNote,
       status: parseInt(form.value.status)
     }
     

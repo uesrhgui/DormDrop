@@ -94,7 +94,7 @@ public class AdminGoodsapplyController {
         userService.getAdminUser(httpRequest);
         List<AdminGoodsapplyVo> applyList = goodsapplyService.adminListAll(request);
         List<String> headers = Arrays.asList("申请ID", "申请人ID", "商品名称", "商品图片", "商品价格",
-                "数量", "商品类型", "生产时间", "保质期(天)", "商品说明", "申请时间", "处理时间", "处理状态");
+                "数量", "商品类型", "生产时间", "保质期(天)", "商品说明", "换物备注", "申请时间", "处理时间", "处理状态");
         List<List<Object>> rows = new ArrayList<>();
         for (AdminGoodsapplyVo apply : applyList) {
             List<Object> row = new ArrayList<>();
@@ -108,6 +108,7 @@ public class AdminGoodsapplyController {
             row.add(apply.getGoodsTime());
             row.add(apply.getGoodsShelf());
             row.add(apply.getGoodsDesc());
+            row.add(apply.getExchangeNote());
             row.add(apply.getApplyTime());
             row.add(apply.getHandleTime());
             row.add(apply.getStatus());

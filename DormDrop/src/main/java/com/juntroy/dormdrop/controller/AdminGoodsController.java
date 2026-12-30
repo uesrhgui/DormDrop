@@ -121,7 +121,7 @@ public class AdminGoodsController {
             classMap.put(goodsclass.getId(), goodsclass.getName());
         }
         List<String> headers = Arrays.asList("商品ID", "商家ID", "商品名称", "商品图片", "商品价格",
-                "已售数", "剩余数量", "生产时间", "保质期(天)", "商品说明", "状态", "商品类型");
+                "已售数", "剩余数量", "生产时间", "保质期(天)", "商品说明", "换物备注", "状态", "商品类型");
         List<List<Object>> rows = new ArrayList<>();
         for (Goods goods : goodsList) {
             List<Object> row = new ArrayList<>();
@@ -135,6 +135,7 @@ public class AdminGoodsController {
             row.add(goods.getGoodsTime());
             row.add(goods.getGoodsShelf());
             row.add(goods.getGoodsDesc());
+            row.add(goods.getExchangeNote());
             row.add(goods.getStatus() != null && goods.getStatus() == 1 ? "已下架" : "正常");
             row.add(classMap.get(goods.getGoodsClass()));
             rows.add(row);

@@ -46,6 +46,7 @@
         </el-table-column>
         <el-table-column prop="goodsShelf" label="保质期(天)" width="100" align="center" />
         <el-table-column prop="goodsDesc" label="商品说明" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="exchangeNote" label="换物备注" min-width="140" show-overflow-tooltip />
         <el-table-column label="申请时间" width="165" align="center">
           <template #default="{ row }">{{ formatDateTime(row.applyTime) || '-' }}</template>
         </el-table-column>
@@ -97,6 +98,7 @@
           <img v-if="detail.goodsImg" :src="detail.goodsImg" class="detail-img" alt="商品图片" />
         </el-descriptions-item>
         <el-descriptions-item label="商品说明" :span="2">{{ detail.goodsDesc || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="换物备注" :span="2">{{ detail.exchangeNote || '-' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>

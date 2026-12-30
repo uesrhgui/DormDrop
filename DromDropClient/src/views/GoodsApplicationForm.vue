@@ -119,6 +119,16 @@
             autosize
           />
         </van-cell-group>
+
+        <!-- 换物备注 -->
+        <van-cell-group>
+          <van-field
+            v-model="form.exchangeNote"
+            label="换物备注"
+            placeholder="如：可用XXX交换（选填）"
+            maxlength="500"
+          />
+        </van-cell-group>
         
         <!-- 提交按钮 -->
         <div style="margin: 16px;">
@@ -183,6 +193,7 @@ const form = ref({
   goodsTime: '',
   goodsShelf: 1,
   goodsDesc: '',
+  exchangeNote: '',
   goodsClass: ''
 })
 
@@ -374,6 +385,7 @@ const onSubmit = async () => {
       goodsTime: form.value.goodsTime,
       goodsShelf: form.value.goodsShelf,
       goodsDesc: form.value.goodsDesc,
+      exchangeNote: form.value.exchangeNote || null,
       goodsClass: parseInt(form.value.goodsClass)
     }
     

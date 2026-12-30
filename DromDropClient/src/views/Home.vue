@@ -67,6 +67,9 @@
             <h3 class="goods-name">{{ goods.goodsName }}</h3>
             <div class="goods-price">¥{{ goods.goodsPrice }}</div>
             <div class="goods-sold">已售 {{ goods.soldNum }}</div>
+            <div class="goods-exchange-note" v-if="goods.exchangeNote">
+              换物：{{ goods.exchangeNote }}
+            </div>
           </div>
         </div>
       </div>
@@ -453,6 +456,18 @@ onMounted(() => {
 .goods-sold {
   font-size: 12px;
   color: #999;
+}
+
+.goods-exchange-note {
+  font-size: 11px;
+  color: #ff976a;
+  background-color: #fff7ed;
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 加载更多 */

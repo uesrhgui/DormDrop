@@ -68,4 +68,9 @@ public class GetGoodsVo {
      * 商品说明
      */
     private String goodsDesc;
+
+    /**
+     * 换物备注（如：可用XXX交换）
+     */
+    private String exchangeNote;
 }

@@ -36,6 +36,17 @@
           <h3>商品描述</h3>
           <p>{{ goodsDetail.goodsDesc || '暂无描述' }}</p>
         </div>
+
+        <!-- 换物备注 -->
+        <div class="exchange-note" v-if="goodsDetail.exchangeNote">
+          <div class="exchange-note-header">
+            <span class="exchange-note-title">换物备注</span>
+            <van-button size="mini" type="primary" plain round @click="contactMerchant">
+              和商家聊聊交换
+            </van-button>
+          </div>
+          <div class="exchange-note-content">{{ goodsDetail.exchangeNote }}</div>
+        </div>
       </div>
       
       <!-- 下单按钮 -->
@@ -135,6 +146,7 @@ const goodsDetail = ref({
   soldNum: 0,
   remainNum: 0,
   goodsDesc: '',
+  exchangeNote: '',
   merchantName: '',
   merchantImg: ''
 })
@@ -494,6 +506,34 @@ onMounted(() => {
   color: #666;
   line-height: 1.6;
   margin: 0;
+}
+
+/* 换物备注 */
+.exchange-note {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #fff7ed;
+  border-radius: 8px;
+}
+
+.exchange-note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.exchange-note-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ff976a;
+}
+
+.exchange-note-content {
+  font-size: 14px;
+  color: #1d2129;
+  line-height: 1.6;
+  word-break: break-word;
 }
 
 /* 下单按钮 */

@@ -15,6 +15,7 @@
             <result property="goodsTime" column="goodsTime" jdbcType="TIMESTAMP"/>
             <result property="goodsShelf" column="goodsShelf" jdbcType="INTEGER"/>
             <result property="goodsDesc" column="goodsDesc" jdbcType="VARCHAR"/>
+            <result property="exchangeNote" column="exchangeNote" jdbcType="VARCHAR"/>
             <result property="status" column="status" jdbcType="INTEGER"/>
             <result property="goodsClass" column="goodsClass" jdbcType="INTEGER"/>
     </resultMap>
@@ -23,7 +24,7 @@
         id,merchantId,goodsName,
         goodsImg,goodsPrice,soldNum,
         remainNum,goodsTime,goodsShelf,
-        goodsDesc,status,goodsClass
+        goodsDesc,exchangeNote,status,goodsClass
     </sql>
     <update id="clineGoods">
         update goods set status = 1 where id = #{id}

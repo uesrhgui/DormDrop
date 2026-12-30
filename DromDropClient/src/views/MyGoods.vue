@@ -42,6 +42,9 @@
               <div class="goods-description">
                 {{ goods.goodsDesc || '暂无描述' }}
               </div>
+              <div class="goods-exchange-note" v-if="goods.exchangeNote">
+                换物：{{ goods.exchangeNote }}
+              </div>
             </div>
           </div>
           
@@ -317,6 +320,18 @@ onMounted(() => {
   font-size: 12px;
   color: #4e5969;
   line-height: 1.4;
+}
+
+.goods-exchange-note {
+  font-size: 12px;
+  color: #ff976a;
+  background-color: #fff7ed;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 第二层：时间和保质信息 */

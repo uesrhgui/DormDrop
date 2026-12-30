@@ -79,6 +79,9 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         if (goodsAddRequest.getGoodsDesc() == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "请填写商品说明");
         }
+        if (goodsAddRequest.getExchangeNote() != null && goodsAddRequest.getExchangeNote().trim().length() > 500) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "换物备注不能超过500个字符");
+        }
         Integer goodsClass = goodsAddRequest.getGoodsClass();
         Goodsclass byId = goodsclassService.getById(goodsClass);
         if (byId == null) {
@@ -100,6 +103,7 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         goodsapply.setGoodsTime(goodsAddRequest.getGoodsTime());
         goodsapply.setGoodsShelf(goodsAddRequest.getGoodsShelf());
         goodsapply.setGoodsDesc(goodsAddRequest.getGoodsDesc());
+        goodsapply.setExchangeNote(StringUtils.trimToNull(goodsAddRequest.getExchangeNote()));
         goodsapply.setGoodsImg(goodsAddRequest.getGoodsImg());
         goodsapply.setGoodsClass(goodsAddRequest.getGoodsClass());
         return this.save(goodsapply);
@@ -242,6 +246,7 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         goods.setGoodsTime(apply.getGoodsTime());
         goods.setGoodsShelf(apply.getGoodsShelf());
         goods.setGoodsDesc(apply.getGoodsDesc());
+        goods.setExchangeNote(apply.getExchangeNote());
         goods.setGoodsClass(apply.getGoodsClass());
         goods.setStatus(0);
         return goodsMapper.insert(goods) > 0;

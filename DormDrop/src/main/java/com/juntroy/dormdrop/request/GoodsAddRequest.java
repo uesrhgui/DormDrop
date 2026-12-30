@@ -46,6 +46,11 @@ public class GoodsAddRequest {
     private String goodsDesc;
 
     /**
+     * 换物备注（如：可用XXX交换）
+     */
+    private String exchangeNote;
+
+    /**
      * 商品类型
      */
     private Integer goodsClass;

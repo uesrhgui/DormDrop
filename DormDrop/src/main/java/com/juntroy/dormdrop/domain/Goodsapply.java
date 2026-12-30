@@ -61,6 +61,11 @@ public class Goodsapply {
     private String goodsDesc;
 
     /**
+     * 换物备注（如：可用XXX交换）
+     */
+    private String exchangeNote;
+
+    /**
      * 申请时间
      */
     private Date applyTime;

@@ -121,6 +121,14 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
             byId.setGoodsDesc(goodsDesc);
         }
 
+        String exchangeNote = updateRequest.getExchangeNote();
+        if (exchangeNote != null) {
+            if (exchangeNote.trim().length() > 500) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "换物备注不能超过500个字符");
+            }
+            byId.setExchangeNote(exchangeNote.trim());
+        }
+
         Integer remainNum = updateRequest.getRemainNum();
         if (remainNum != null) {
             if (remainNum <= 0){
@@ -183,6 +191,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         getGoodsVo.setGoodsTime(goods.getGoodsTime());
         getGoodsVo.setGoodsShelf(goods.getGoodsShelf());
         getGoodsVo.setGoodsDesc(goods.getGoodsDesc());
+        getGoodsVo.setExchangeNote(goods.getExchangeNote());
         return getGoodsVo;
     }
 
@@ -236,6 +245,9 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         if (goods.getGoodsClass() == null || goodsclassMapper.selectById(goods.getGoodsClass()) == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
         }
+        if (goods.getExchangeNote() != null && goods.getExchangeNote().trim().length() > 500) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "换物备注不能超过500个字符");
+        }
         goods.setId(null);
         if (goods.getSoldNum() == null) {
             goods.setSoldNum(0);
@@ -272,6 +284,9 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         }
         if (goods.getGoodsClass() != null && goodsclassMapper.selectById(goods.getGoodsClass()) == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
+        }
+        if (goods.getExchangeNote() != null && goods.getExchangeNote().trim().length() > 500) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "换物备注不能超过500个字符");
         }
         return goodsMapper.updateById(goods) > 0;
     }
