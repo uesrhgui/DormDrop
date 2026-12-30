@@ -1,5 +1,5 @@
 <template>
-  <div class="merchant-application">
+  <div class="merchant-application" v-if="canApply">
     <van-nav-bar title="商家申请" left-text="返回" left-arrow @click-left="goBack" />
     
     <div class="content">
@@ -91,6 +91,7 @@ import { showToast, showConfirmDialog } from 'vant';
 const router = useRouter();
 
 // 响应式数据
+const canApply = ref(false);
 const applications = ref([]);
 const showApplyConfirm = ref(false);
 const showCancelConfirmDialog = ref(false);
@@ -241,8 +242,51 @@ const checkAuthError = (data) => {
   return false;
 };
 
+const checkUserRoleAndLoad = async () => {
+  try {
+    const response = await fetch('/user/current', {
+      method: 'GET',
+      credentials: 'include'
+    });
+    const data = await response.json();
+    if (checkAuthError(data)) return;
+
+    if (data.code === 0 && data.data) {
+      localStorage.setItem('user', JSON.stringify(data.data));
+      if (data.data.userRole === 2) {
+        showToast('您已是商家');
+        router.replace('/profile');
+        return;
+      }
+      canApply.value = true;
+      loadApplications();
+    } else {
+      router.replace('/login');
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error);
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        if (parsedUser && parsedUser.userRole === 2) {
+          showToast('您已是商家');
+          router.replace('/profile');
+          return;
+        }
+      } catch (e) {
+        // ignore parse error
+      }
+      canApply.value = true;
+      loadApplications();
+    } else {
+      router.replace('/login');
+    }
+  }
+};
+
 onMounted(() => {
-  loadApplications();
+  checkUserRoleAndLoad();
 });
 </script>
 

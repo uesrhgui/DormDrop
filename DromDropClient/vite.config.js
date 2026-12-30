@@ -1,6 +1,17 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+// 浏览器直接访问或刷新页面（Accept 包含 text/html）时不走代理，交给前端 Vue Router
+const apiProxy = () => ({
+  target: 'http://localhost:80',
+  changeOrigin: true,
+  bypass(req) {
+    if (req.method === 'GET' && req.headers.accept && req.headers.accept.includes('text/html')) {
+      return '/index.html'
+    }
+  }
+})
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue()],
@@ -9,55 +20,25 @@ export default defineConfig({
     port: 5173, // 指定端口号
     proxy: {
       // 代理用户相关的API请求
-      '/user': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/user': apiProxy(),
       // 代理商品相关的API请求
-      '/goods': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/goods': apiProxy(),
       // 代理订单相关的API请求
-      '/orders': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/orders': apiProxy(),
       // 代理商家申请相关的API请求
-      '/application': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/application': apiProxy(),
       // 代理AI聊天相关的API请求
-      '/model': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/model': apiProxy(),
       // 代理后台管理相关的API请求
-      '/admin': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/admin': apiProxy(),
       // 代理收藏相关的API请求
-      '/favorite': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/favorite': apiProxy(),
       // 代理买卖家聊天相关的API请求
-      '/im': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/im': apiProxy(),
       // 代理失物招领相关的API请求
-      '/lostfound': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      },
+      '/lostfound': apiProxy(),
       // 代理拍卖相关的API请求
-      '/auction': {
-        target: 'http://localhost:80',
-        changeOrigin: true,
-      }
+      '/auction': apiProxy()
     }
   }
 })

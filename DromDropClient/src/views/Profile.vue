@@ -21,7 +21,13 @@
         <van-cell title="我的消息" is-link to="/chat-list" class="cell-item" />
         <van-cell title="我的收藏" is-link to="/my-favorites" class="cell-item" />
         <van-cell title="拍卖专区" is-link to="/auction-list" class="cell-item" />
-        <van-cell title="申请成为商家" is-link to="/merchant-application" class="cell-item" />
+        <van-cell
+          v-if="user.userRole !== undefined && user.userRole !== 2"
+          title="申请成为商家"
+          is-link
+          to="/merchant-application"
+          class="cell-item"
+        />
         <van-cell 
           v-if="user.userRole === 2" 
           title="查看订单" 

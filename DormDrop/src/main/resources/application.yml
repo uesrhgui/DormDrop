@@ -4,8 +4,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/dormdrop
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:your_password}
+    username: root
+    password: jbtm650main
   servlet:
     multipart:
       max-file-size: 10MB
@@ -24,7 +24,7 @@ spring:
   ai:
     openai:
       base-url: https://dashscope.aliyuncs.com/compatible-mode
-      api-key: ${API_KEY}
+      api-key: sk-df3c970058894e3ba15015a0d589d723
       chat:
         options:
           model: qwen-max-latest

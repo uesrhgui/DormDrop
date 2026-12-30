@@ -43,3 +43,4 @@ logs/
 *.swo
 *.bak
 *.xml.versionsBackup
+/src/main/resources/upload/

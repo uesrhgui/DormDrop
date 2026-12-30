@@ -272,6 +272,22 @@ router.beforeEach((to, from, next) => {
     } catch (error) {
       next('/admin/login');
     }
+  } else if (to.path === '/merchant-application') {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+      next('/login');
+      return;
+    }
+    try {
+      const currentUser = JSON.parse(userStr);
+      if (currentUser && currentUser.userRole === 2) {
+        next('/profile');
+        return;
+      }
+    } catch (error) {
+      // ignore parse error
+    }
+    next();
   } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites' || to.path === '/chat-list' || to.path === '/chat-window' || to.path === '/lost-found' || to.path === '/lost-found-detail' || to.path === '/lost-found-publish' || to.path === '/auction-list' || to.path === '/auction-detail' || to.path === '/auction-publish') {
     const user = localStorage.getItem('user');
     if (!user) {
