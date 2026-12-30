@@ -20,6 +20,8 @@ const GoodsUpdate = () => import('../views/GoodsUpdate.vue');
 const GoodsUpdateTime = () => import('../views/GoodsUpdateTime.vue');
 const UserPasswordUpdate = () => import('../views/UserPasswordUpdate.vue');
 const MyFavorites = () => import('../views/MyFavorites.vue');
+const ChatList = () => import('../views/ChatList.vue');
+const ChatWindow = () => import('../views/ChatWindow.vue');
 // 后台管理页面
 const AdminLogin = () => import('../views/admin/AdminLogin.vue');
 const AdminLayout = () => import('../views/admin/AdminLayout.vue');
@@ -149,6 +151,18 @@ const routes = [
     meta: { showTabbar: false }
   },
   {
+    path: '/chat-list',
+    name: 'ChatList',
+    component: ChatList,
+    meta: { showTabbar: false }
+  },
+  {
+    path: '/chat-window',
+    name: 'ChatWindow',
+    component: ChatWindow,
+    meta: { showTabbar: false }
+  },
+  {
     path: '/admin/login',
     name: 'AdminLogin',
     component: AdminLogin,
@@ -216,7 +230,7 @@ router.beforeEach((to, from, next) => {
     } catch (error) {
       next('/admin/login');
     }
-  } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites') {
+  } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites' || to.path === '/chat-list' || to.path === '/chat-window') {
     const user = localStorage.getItem('user');
     if (!user) {
       next('/login');

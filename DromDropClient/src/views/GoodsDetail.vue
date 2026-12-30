@@ -47,7 +47,7 @@
           @click="toggleFavorite"
         />
         <van-action-bar-icon icon="cart-o" text="购物车" disabled />
-        <van-action-bar-icon icon="shop-o" text="店铺" disabled />
+        <van-action-bar-icon icon="chat-o" text="联系商家" @click="contactMerchant" />
         <van-action-bar-button type="warning" text="加入购物车" />
         <van-action-bar-button
           type="danger"
@@ -207,6 +207,36 @@ const getFavoriteStatus = async (goodsId) => {
     }
   } catch (error) {
     console.error('获取收藏状态失败:', error)
+  }
+}
+
+// 联系商家
+const contactMerchant = async () => {
+  const goodsId = goodsDetail.value.id || Number(route.query.id)
+  if (!goodsId) {
+    showToast('商品ID不存在')
+    return
+  }
+  try {
+    const response = await fetch('/im/start', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify({ goodsId })
+    })
+    const data = await response.json()
+    if (checkAuthError(data)) return
+    if (data.code === 0 && data.data) {
+      router.push({ path: '/chat-window', query: { conversationId: data.data } })
+    } else {
+      const errorMsg = data.description && data.description.trim() !== '' ? data.description : data.message
+      showToast(errorMsg || '发起会话失败')
+    }
+  } catch (error) {
+    console.error('联系商家失败:', error)
+    showToast('联系商家失败，请稍后重试')
   }
 }
 

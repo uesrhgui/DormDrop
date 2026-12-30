@@ -6,6 +6,10 @@ spring:
     url: jdbc:mysql://localhost:3306/dormdrop
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:your_password}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
 
 #  session:
 #    timeout: 86400

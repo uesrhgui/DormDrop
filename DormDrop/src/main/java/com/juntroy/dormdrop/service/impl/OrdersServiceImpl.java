@@ -14,12 +14,16 @@ import com.juntroy.dormdrop.request.AddOrdersRequest;
 import com.juntroy.dormdrop.request.vo.GetOrdersListVo;
 import com.juntroy.dormdrop.request.vo.GetOrdersVo;
 import com.juntroy.dormdrop.request.vo.OrdersListVo;
+import com.juntroy.dormdrop.service.ChatService;
 import com.juntroy.dormdrop.service.GoodsService;
 import com.juntroy.dormdrop.service.OrdersService;
 import com.juntroy.dormdrop.mapper.OrdersMapper;
 import com.juntroy.dormdrop.service.UserService;
+import com.juntroy.dormdrop.util.imgUploadUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -40,6 +44,8 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, Orders>
     private OrdersMapper ordersMapper;
     @Resource
     private UserService userService;
+    @Resource
+    private ChatService chatService;
 
     @Override
     public BaseResponse<Boolean> addOrders(AddOrdersRequest addOrdersRequest, User loginUser) {
@@ -271,6 +277,42 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, Orders>
             userOrdersByAis.add(userOrdersByAi);
         }
         return userOrdersByAis;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public BaseResponse<Boolean> deliverWithPhoto(Integer id, User loginUser, MultipartFile file) {
+        if (id == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "订单ID不能为空");
+        }
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请上传送达照片");
+        }
+        if (file.getContentType() == null || !file.getContentType().startsWith("image/")) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请上传图片文件");
+        }
+        Orders orders = this.getById(id);
+        if (orders == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "订单不存在");
+        }
+        if (!Objects.equals(orders.getMerchantId(), loginUser.getId())) {
+            throw new BusinessException(ErrorCode.NO_AUTH, "没有权限");
+        }
+        if (!"配送中".equals(orders.getOrderState())) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "订单状态不能修改");
+        }
+        String imageUrl = imgUploadUtil.handleChatFileUpload(loginUser.getId(), file);
+        Integer conversationId = chatService.getOrCreateConversation(orders.getUserId(), loginUser.getId());
+        chatService.sendImageToConversation(loginUser.getId(), conversationId, imageUrl);
+        QueryWrapper<Orders> updateWrapper = new QueryWrapper<>();
+        updateWrapper.eq("id", id);
+        updateWrapper.eq("orderState", "配送中");
+        Orders updateOrder = new Orders();
+        updateOrder.setOrderState("已送达");
+        if (!this.update(updateOrder, updateWrapper)) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "订单状态不能修改");
+        }
+        return ResultUtils.success(true);
     }
 
     // 新增复用方法

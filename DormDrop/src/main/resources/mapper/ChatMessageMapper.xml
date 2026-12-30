@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.juntroy.dormdrop.mapper.ChatMessageMapper">
+
+    <resultMap id="BaseResultMap" type="com.juntroy.dormdrop.domain.ChatMessage">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="conversationId" column="conversationId" jdbcType="INTEGER"/>
+        <result property="senderId" column="senderId" jdbcType="BIGINT"/>
+        <result property="receiverId" column="receiverId" jdbcType="BIGINT"/>
+        <result property="messageType" column="messageType" jdbcType="VARCHAR"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="isRead" column="isRead" jdbcType="TINYINT"/>
+        <result property="createTime" column="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,conversationId,senderId,receiverId,messageType,content,isRead,createTime
+    </sql>
+</mapper>

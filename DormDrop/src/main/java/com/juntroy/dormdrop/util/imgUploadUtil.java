@@ -38,6 +38,30 @@ public class imgUploadUtil {
         return "http://localhost:80/upload/" + id + "/" + replace;
     }
 
+    public static String handleChatFileUpload(Long userId, MultipartFile file) {
+        String id = userId.toString();
+        String filename = file.getOriginalFilename();
+        if (filename == null || filename.isEmpty()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请上传文件");
+        }
+        String suffix = "";
+        int dotIndex = filename.lastIndexOf(".");
+        if (dotIndex >= 0) {
+            suffix = filename.substring(dotIndex);
+        }
+        String replace = UUID.randomUUID().toString().replace("-", "") + suffix;
+        File file1 = new File(url + "/chat/" + id + "/" + replace);
+        if (!file1.getParentFile().exists()) {
+            file1.getParentFile().mkdirs();
+        }
+        try {
+            file.transferTo(file1);
+        } catch (IOException e) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "上传图片失败");
+        }
+        return "http://localhost:80/upload/chat/" + id + "/" + replace;
+    }
+
     public static void deleteImg(String imgName) {
         String path = url + "/" + imgName;
         java.io.File file = new java.io.File(path);

@@ -75,23 +75,31 @@
             </div>
           </div>
           
-          <!-- 第五行：操作按钮 - 只有待发货和配送中状态才显示 -->
-          <div class="order-actions" v-if="order.orderState === '待发货' || order.orderState === '配送中'">
-            <van-button 
-              v-if="order.orderState === '待发货'" 
-              type="primary" 
+          <!-- 第五行：操作按钮 -->
+          <div class="order-actions">
+            <van-button
+              size="small"
+              plain
+              type="primary"
+              @click="contactBuyer(order)"
+            >
+              联系买家
+            </van-button>
+            <van-button
+              v-if="order.orderState === '待发货'"
+              type="primary"
               size="small"
               @click="startDelivery(order.id)"
             >
               开始配送
             </van-button>
-            <van-button 
-              v-if="order.orderState === '配送中'" 
-              type="success" 
+            <van-button
+              v-if="order.orderState === '配送中'"
+              type="success"
               size="small"
-              @click="markAsDelivered(order.id)"
+              @click="chooseDeliveryPhoto(order.id)"
             >
-              已送达
+              拍照送达
             </van-button>
           </div>
         </div>
@@ -102,6 +110,15 @@
         <van-empty description="暂无订单" />
       </div>
     </div>
+
+    <input
+      ref="deliveryInput"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      style="display: none"
+      @change="handleDeliveryPhotoChange"
+    />
   </div>
 </template>
 
@@ -116,6 +133,7 @@ export default {
       searchKeyword: '',
       orderList: [],
       loading: false,
+      deliveryOrderId: null,
       // 订单状态映射
       orderStates: ['待付款', '待发货', '配送中', '已送达', '已完成', '已取消']
     };
@@ -231,34 +249,88 @@ export default {
       });
     },
     
-    // 标记为已送达
-    async markAsDelivered(orderId) {
-      showConfirmDialog({
-        title: '确认已送达',
-        message: '确定这个订单已经送达了吗？',
-      }).then(async () => {
-        try {
-          const response = await fetch(`/orders/update?id=${orderId}`, {
-            method: 'GET',
-            credentials: 'include'
-          });
-          
-          const data = await response.json();
-          
-          if (data.code === 0) {
-            showToast('标记已送达成功');
-            // 重新加载订单列表
-            this.searchOrders();
-          } else {
-            showToast(data.message || '标记已送达失败');
-          }
-        } catch (error) {
-          console.error('标记已送达失败:', error);
-          showToast('标记已送达失败');
+    getErrorMessage(data, fallback) {
+      if (data && data.description && data.description.trim() !== '') {
+        return data.description;
+      }
+      return (data && data.message) || fallback;
+    },
+
+    // 联系买家
+    async contactBuyer(order) {
+      try {
+        const response = await fetch('/im/start', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ orderId: order.id })
+        });
+        const data = await response.json();
+        if (data.code === 40100) {
+          showToast('请先登录');
+          this.$router.push('/login');
+          return;
         }
-      }).catch(() => {
-        // 用户取消
-      });
+        if (data.code === 0 && data.data) {
+          this.$router.push({ path: '/chat-window', query: { conversationId: data.data } });
+        } else {
+          showToast(this.getErrorMessage(data, '发起会话失败'));
+        }
+      } catch (error) {
+        console.error('联系买家失败:', error);
+        showToast('联系买家失败，请稍后重试');
+      }
+    },
+
+    // 拍照送达：打开相机/选择图片
+    chooseDeliveryPhoto(orderId) {
+      this.deliveryOrderId = orderId;
+      if (this.$refs.deliveryInput) {
+        this.$refs.deliveryInput.value = '';
+        this.$refs.deliveryInput.click();
+      }
+    },
+
+    // 上传送达照片并发送到聊天框
+    async handleDeliveryPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !this.deliveryOrderId) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('请选择图片文件');
+        event.target.value = '';
+        return;
+      }
+      const orderId = this.deliveryOrderId;
+      const formData = new FormData();
+      formData.append('id', orderId);
+      formData.append('file', file);
+      try {
+        const response = await fetch('/orders/deliver', {
+          method: 'POST',
+          credentials: 'include',
+          body: formData
+        });
+        const data = await response.json();
+        if (data.code === 40100) {
+          showToast('请先登录');
+          this.$router.push('/login');
+          return;
+        }
+        if (data.code === 0) {
+          showToast('已送达，照片已发送到聊天框');
+          this.searchOrders();
+        } else {
+          showToast(this.getErrorMessage(data, '送达失败'));
+        }
+      } catch (error) {
+        console.error('送达失败:', error);
+        showToast('送达失败，请稍后重试');
+      } finally {
+        event.target.value = '';
+        this.deliveryOrderId = null;
+      }
     }
   }
 }
@@ -431,6 +503,7 @@ export default {
 .order-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   min-height: 32px;
 }
 

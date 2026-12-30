@@ -9,6 +9,7 @@ import com.juntroy.dormdrop.request.AddOrdersRequest;
 import com.juntroy.dormdrop.request.vo.GetOrdersListVo;
 import com.juntroy.dormdrop.request.vo.GetOrdersVo;
 import com.juntroy.dormdrop.request.vo.OrdersListVo;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -36,4 +37,9 @@ public interface OrdersService extends IService<Orders> {
     BaseResponse<List<OrdersListVo>> getOrdersListByUserId(Long id, String orderState, String goodsName);
 
     List<UserOrdersByAi> getUserOedersByAi(Long userId);
+
+    /**
+     * 商家拍照送达：上传照片并发送到聊天框，同时将订单更新为已送达
+     */
+    BaseResponse<Boolean> deliverWithPhoto(Integer id, User loginUser, MultipartFile file);
 }

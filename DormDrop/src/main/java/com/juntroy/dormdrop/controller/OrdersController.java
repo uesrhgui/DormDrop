@@ -16,9 +16,12 @@ import com.juntroy.dormdrop.service.UserService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -172,5 +175,19 @@ public class OrdersController {
         }
         return ordersService.updateOrder(id,loginUser);
 
+    }
+
+    /**
+     * 商家拍照送达（上传送达照片并发送到聊天框）
+     */
+    @PostMapping("/deliver")
+    public BaseResponse<Boolean> deliver(@RequestParam("id") Integer id,
+                                         @RequestParam("file") MultipartFile file,
+                                         HttpServletRequest request) {
+        User loginUser = userService.getLoginUser(request);
+        if (loginUser == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        return ordersService.deliverWithPhoto(id, loginUser, file);
     }
 }

@@ -42,6 +42,11 @@ export default defineConfig({
       '/favorite': {
         target: 'http://localhost:80',
         changeOrigin: true,
+      },
+      // 代理买卖家聊天相关的API请求
+      '/im': {
+        target: 'http://localhost:80',
+        changeOrigin: true,
       }
     }
   }

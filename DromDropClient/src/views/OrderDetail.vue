@@ -69,6 +69,16 @@
         <div class="merchant-info">
           <img :src="orderDetail.merchantImg" :alt="orderDetail.merchantName" class="merchant-avatar" />
           <span class="merchant-name">{{ orderDetail.merchantName }}</span>
+          <van-button
+            size="small"
+            type="primary"
+            plain
+            round
+            class="contact-merchant-btn"
+            @click="contactMerchant"
+          >
+            联系商家
+          </van-button>
         </div>
       </div>
       
@@ -184,6 +194,36 @@ export default {
         path: '/goods-detail',
         query: { id: orderDetail.value.goodsId }
       })
+    }
+
+    // 联系商家
+    const contactMerchant = async () => {
+      if (!orderDetail.value) return
+      try {
+        const response = await fetch('/im/start', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ orderId: orderDetail.value.id })
+        })
+        const data = await response.json()
+        if (data.code === 40100) {
+          showToast('请先登录')
+          router.push('/login')
+          return
+        }
+        if (data.code === 0 && data.data) {
+          router.push({ path: '/chat-window', query: { conversationId: data.data } })
+        } else {
+          const errorMsg = data.description && data.description.trim() !== '' ? data.description : data.message
+          showToast(errorMsg || '发起会话失败')
+        }
+      } catch (error) {
+        console.error('联系商家失败:', error)
+        showToast('联系商家失败，请稍后重试')
+      }
     }
     
     // 获取订单详情
@@ -320,6 +360,7 @@ export default {
       goBack,
       formatTime,
       goToGoodsDetail,
+      contactMerchant,
       handlePay,
       handleCancel,
       handleConfirm
@@ -467,6 +508,10 @@ export default {
 .merchant-name {
   font-size: 16px;
   font-weight: 500;
+}
+
+.contact-merchant-btn {
+  margin-left: auto;
 }
 
 /* 地址信息 */
