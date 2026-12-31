@@ -24,10 +24,16 @@
         </div>
         
         <!-- 商家信息 -->
-        <div class="merchant-info" v-if="goodsDetail.merchantName">
+        <div class="merchant-info" v-if="goodsDetail.merchantName" @click="goMerchantDetail">
           <div class="merchant-header">
             <img :src="$img(goodsDetail.merchantImg)" :alt="goodsDetail.merchantName" class="merchant-avatar" />
             <span class="merchant-name">{{ goodsDetail.merchantName }}</span>
+            <div class="merchant-right">
+              <span class="merchant-score" v-if="goodsDetail.merchantScore && goodsDetail.merchantScore > 0">
+                评分 {{ goodsDetail.merchantScore }}
+              </span>
+              <van-icon name="arrow" class="merchant-arrow" />
+            </div>
           </div>
         </div>
         
@@ -46,6 +52,41 @@
             </van-button>
           </div>
           <div class="exchange-note-content">{{ goodsDetail.exchangeNote }}</div>
+        </div>
+
+        <!-- 商品评价 -->
+        <div class="reviews-section">
+          <div class="reviews-header">
+            <h3>商品评价（{{ reviewSummary.reviewCount || 0 }}）</h3>
+            <div class="reviews-score" v-if="reviewSummary.reviewCount > 0">
+              <van-rate
+                :model-value="Number(reviewSummary.avgScore || 0)"
+                readonly
+                allow-half
+                :size="14"
+              />
+              <span>{{ reviewSummary.avgScore }} 分</span>
+            </div>
+            <span class="no-score" v-else>暂无评分</span>
+          </div>
+          <div class="review-list" v-if="reviewSummary.reviews && reviewSummary.reviews.length > 0">
+            <div v-for="review in reviewSummary.reviews" :key="review.id" class="review-item">
+              <img
+                :src="$img(review.reviewerAvatar || defaultAvatar)"
+                class="review-avatar"
+                alt="评价人头像"
+              />
+              <div class="review-body">
+                <div class="review-top">
+                  <span class="review-author">{{ review.reviewerName || '用户' }}</span>
+                  <span class="review-time">{{ formatReviewTime(review.createTime) }}</span>
+                </div>
+                <van-rate :model-value="Number(review.rating)" readonly :size="12" />
+                <div class="review-content">{{ review.content }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="review-empty" v-else>暂无评价</div>
         </div>
       </div>
       
@@ -148,9 +189,19 @@ const goodsDetail = ref({
   remainNum: 0,
   goodsDesc: '',
   exchangeNote: '',
+  merchantId: null,
+  merchantScore: 0,
   merchantName: '',
   merchantImg: ''
 })
+
+// 商品评价汇总
+const reviewSummary = ref({
+  avgScore: 0,
+  reviewCount: 0,
+  reviews: []
+})
+const defaultAvatar = 'https://sf1-ttcdn-tos.pstatp.com/obj/ee-appicon/feishu.ico'
 
 // 收藏状态
 const isFavorite = ref(false)
@@ -192,6 +243,7 @@ const getGoodsDetail = async () => {
     if (data.code === 0) {
       goodsDetail.value = data.data
       getFavoriteStatus(goodsDetail.value.id || goodsId)
+      getGoodsReviews(goodsDetail.value.id || goodsId)
     } else {
       showToast(getErrorMessage(data, '获取商品详情失败'))
       // 使用模拟数据
@@ -203,6 +255,46 @@ const getGoodsDetail = async () => {
     // 使用模拟数据
     useMockData(goodsId)
   }
+}
+
+// 获取商品评价
+const getGoodsReviews = async (goodsId) => {
+  if (!goodsId) return
+  try {
+    const response = await fetch(`/review/goods?goodsId=${goodsId}`, {
+      method: 'GET',
+      credentials: 'include'
+    })
+    const data = await response.json()
+    if (checkAuthError(data)) return
+    if (data.code === 0 && data.data) {
+      reviewSummary.value = data.data
+    }
+  } catch (error) {
+    console.error('获取商品评价失败:', error)
+  }
+}
+
+const formatReviewTime = (timeString) => {
+  if (!timeString) return ''
+  const date = new Date(timeString)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+// 进入商家详情
+const goMerchantDetail = () => {
+  if (!goodsDetail.value.merchantId) {
+    showToast('商家信息不存在')
+    return
+  }
+  router.push({ path: '/merchant-detail', query: { id: goodsDetail.value.merchantId } })
 }
 
 // 获取商品收藏状态
@@ -483,6 +575,27 @@ onMounted(() => {
   gap: 12px;
 }
 
+.merchant-info {
+  cursor: pointer;
+}
+
+.merchant-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.merchant-score {
+  font-size: 13px;
+  color: #ff976a;
+  font-weight: 500;
+}
+
+.merchant-arrow {
+  color: #c8c9cc;
+}
+
 .merchant-avatar {
   width: 40px;
   height: 40px;
@@ -535,6 +648,97 @@ onMounted(() => {
   color: #1d2129;
   line-height: 1.6;
   word-break: break-word;
+}
+
+/* 商品评价 */
+.reviews-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.reviews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.reviews-header h3 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.reviews-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #ff976a;
+}
+
+.no-score {
+  font-size: 12px;
+  color: #86909c;
+}
+
+.review-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f2f3f5;
+}
+
+.review-item:last-child {
+  border-bottom: none;
+}
+
+.review-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.review-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.review-author {
+  font-size: 13px;
+  color: #4e5969;
+  font-weight: 500;
+}
+
+.review-time {
+  font-size: 11px;
+  color: #86909c;
+}
+
+.review-content {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #1d2129;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.review-empty {
+  text-align: center;
+  color: #86909c;
+  font-size: 13px;
+  padding: 12px 0;
 }
 
 /* 下单按钮 */

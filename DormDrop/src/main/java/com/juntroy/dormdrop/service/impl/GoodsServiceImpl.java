@@ -219,6 +219,8 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         User user = userMapper.selectById(merchantId);
         GetGoodsVo getGoodsVo = new GetGoodsVo();
         getGoodsVo.setId(goods.getId());
+        getGoodsVo.setMerchantId(merchantId);
+        getGoodsVo.setMerchantScore(user.getScore());
         getGoodsVo.setMerchantName(user.getUsername());
         getGoodsVo.setMerchantImg(user.getAvatarUrl());
         getGoodsVo.setGoodsName(goods.getGoodsName());

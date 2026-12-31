@@ -20,6 +20,16 @@ public class GetGoodsVo {
     private Integer id;
 
     /**
+     * 商家ID
+     */
+    private Long merchantId;
+
+    /**
+     * 商家评分
+     */
+    private Double merchantScore;
+
+    /**
      * 商家
      */
     private String merchantName;

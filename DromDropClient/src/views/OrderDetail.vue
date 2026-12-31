@@ -97,7 +97,25 @@
           <span class="remark">{{ orderDetail.remark }}</span>
         </div>
       </div>
-      
+
+      <!-- 商品评价 -->
+      <div class="review-section" v-if="orderDetail.orderState === '已完成'">
+        <h3 class="section-title">商品评价</h3>
+        <div v-if="review" class="review-done">
+          <div class="review-done-top">
+            <van-rate :model-value="Number(review.rating)" readonly :size="14" />
+            <span class="review-done-time">{{ formatTime(review.createTime) }}</span>
+          </div>
+          <div class="review-done-content">{{ review.content }}</div>
+        </div>
+        <div v-else class="review-entry">
+          <span class="review-entry-tip">订单已完成，快来评价一下商品吧</span>
+          <van-button type="primary" size="small" round @click="openReviewPopup">
+            去评价
+          </van-button>
+        </div>
+      </div>
+
       <!-- 底部按钮 -->
       <div class="action-buttons">
         <!-- 待支付状态：显示支付按钮和取消订单按钮 -->
@@ -142,6 +160,37 @@
     <div class="loading-container" v-else>
       <van-loading type="spinner" size="24px">加载中...</van-loading>
     </div>
+
+    <!-- 评价弹窗 -->
+    <van-popup v-model:show="showReviewPopup" position="bottom" round>
+      <div class="review-popup">
+        <h3 class="review-popup-title">评价商品</h3>
+        <div class="review-rate-row">
+          <span class="review-rate-label">评分</span>
+          <van-rate v-model="reviewForm.rating" :size="24" />
+        </div>
+        <van-field
+          v-model="reviewForm.content"
+          type="textarea"
+          rows="4"
+          autosize
+          maxlength="1000"
+          show-word-limit
+          placeholder="说说商品的质量、体验或对商家的评价吧"
+          class="review-textarea"
+        />
+        <van-button
+          block
+          round
+          type="primary"
+          class="review-submit-btn"
+          :loading="reviewSubmitting"
+          @click="submitReview"
+        >
+          提交评价
+        </van-button>
+      </div>
+    </van-popup>
   </div>
 </template>
 
@@ -158,6 +207,10 @@ export default {
     const router = useRouter()
     const orderDetail = ref(null)
     const loading = ref(false)
+    const review = ref(null)
+    const showReviewPopup = ref(false)
+    const reviewForm = ref({ rating: 5, content: '' })
+    const reviewSubmitting = ref(false)
     
     // 步骤条激活状态映射
     const stepMap = {
@@ -227,6 +280,78 @@ export default {
       }
     }
     
+    // 获取订单评价
+    const getOrderReview = async (orderId) => {
+      if (!orderId) return
+      try {
+        const response = await fetch(`/review/order?orderId=${orderId}`, {
+          method: 'GET',
+          credentials: 'include'
+        })
+        const data = await response.json()
+        if (data.code === 40100) {
+          showToast('请先登录')
+          router.push('/login')
+          return
+        }
+        if (data.code === 0) {
+          review.value = data.data
+        }
+      } catch (error) {
+        console.error('获取订单评价失败:', error)
+      }
+    }
+
+    // 打开评价弹窗
+    const openReviewPopup = () => {
+      reviewForm.value = { rating: 5, content: '' }
+      showReviewPopup.value = true
+    }
+
+    // 提交评价
+    const submitReview = async () => {
+      if (!orderDetail.value) return
+      const content = reviewForm.value.content.trim()
+      if (!content) {
+        showToast('请输入评价内容')
+        return
+      }
+      if (reviewSubmitting.value) return
+      reviewSubmitting.value = true
+      try {
+        const response = await fetch('/review/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            orderId: orderDetail.value.id,
+            rating: reviewForm.value.rating,
+            content
+          })
+        })
+        const data = await response.json()
+        if (data.code === 40100) {
+          showToast('请先登录')
+          router.push('/login')
+          return
+        }
+        if (data.code === 0) {
+          showToast('评价成功')
+          showReviewPopup.value = false
+          await getOrderReview(orderDetail.value.id)
+        } else {
+          showToast(getErrorMessage(data, '评价失败'))
+        }
+      } catch (error) {
+        console.error('评价失败:', error)
+        showToast('评价失败，请重试')
+      } finally {
+        reviewSubmitting.value = false
+      }
+    }
+
     // 获取订单详情
     const getOrderDetail = async () => {
       const orderId = route.query.id
@@ -248,6 +373,11 @@ export default {
           orderDetail.value = data.data
           // 设置步骤条激活状态
           activeStep.value = stepMap[orderDetail.value.orderState] || 0
+          if (orderDetail.value.orderState === '已完成') {
+            await getOrderReview(orderDetail.value.id)
+          } else {
+            review.value = null
+          }
         } else {
           showToast(getErrorMessage(data, '获取订单详情失败'))
         }
@@ -358,10 +488,16 @@ export default {
     return {
       orderDetail,
       activeStep,
+      review,
+      showReviewPopup,
+      reviewForm,
+      reviewSubmitting,
       goBack,
       formatTime,
       goToGoodsDetail,
       contactMerchant,
+      openReviewPopup,
+      submitReview,
       handlePay,
       handleCancel,
       handleConfirm
@@ -618,5 +754,79 @@ export default {
   justify-content: center;
   align-items: center;
   height: 200px;
+}
+
+/* 商品评价 */
+.review-section {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.review-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.review-entry-tip {
+  font-size: 14px;
+  color: #4e5969;
+}
+
+.review-done-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.review-done-time {
+  font-size: 12px;
+  color: #86909c;
+}
+
+.review-done-content {
+  font-size: 14px;
+  color: #1d2129;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.review-popup {
+  padding: 20px 16px 24px;
+}
+
+.review-popup-title {
+  text-align: center;
+  font-size: 17px;
+  margin: 0 0 16px;
+  color: #1d2129;
+}
+
+.review-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.review-rate-label {
+  font-size: 14px;
+  color: #4e5969;
+}
+
+.review-textarea {
+  background-color: #f7f8fa;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+}
+
+.review-submit-btn {
+  margin-top: 4px;
 }
 </style>

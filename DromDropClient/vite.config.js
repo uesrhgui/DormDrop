@@ -39,6 +39,10 @@ export default defineConfig({
       '/lostfound': apiProxy(),
       // 代理拍卖相关的API请求
       '/auction': apiProxy(),
+      // 代理商家详情相关的API请求
+      '/merchant': apiProxy(),
+      // 代理订单评价相关的API请求
+      '/review': apiProxy(),
       // 代理图片上传资源
       '/upload': apiProxy()
     }

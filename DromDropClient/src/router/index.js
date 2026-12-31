@@ -28,6 +28,7 @@ const LostFoundPublish = () => import('../views/LostFoundPublish.vue');
 const AuctionList = () => import('../views/AuctionList.vue');
 const AuctionDetail = () => import('../views/AuctionDetail.vue');
 const AuctionPublish = () => import('../views/AuctionPublish.vue');
+const MerchantDetail = () => import('../views/MerchantDetail.vue');
 // 后台管理页面
 const AdminLogin = () => import('../views/admin/AdminLogin.vue');
 const AdminLayout = () => import('../views/admin/AdminLayout.vue');
@@ -205,6 +206,12 @@ const routes = [
     meta: { showTabbar: false }
   },
   {
+    path: '/merchant-detail',
+    name: 'MerchantDetail',
+    component: MerchantDetail,
+    meta: { showTabbar: false }
+  },
+  {
     path: '/admin/login',
     name: 'AdminLogin',
     component: AdminLogin,
@@ -288,7 +295,7 @@ router.beforeEach((to, from, next) => {
       // ignore parse error
     }
     next();
-  } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites' || to.path === '/chat-list' || to.path === '/chat-window' || to.path === '/lost-found' || to.path === '/lost-found-detail' || to.path === '/lost-found-publish' || to.path === '/auction-list' || to.path === '/auction-detail' || to.path === '/auction-publish') {
+  } else if (to.path === '/profile' || to.path === '/user-info' || to.path === '/user-edit' || to.path === '/user-password-update' || to.path === '/my-favorites' || to.path === '/chat-list' || to.path === '/chat-window' || to.path === '/lost-found' || to.path === '/lost-found-detail' || to.path === '/lost-found-publish' || to.path === '/auction-list' || to.path === '/auction-detail' || to.path === '/auction-publish' || to.path === '/merchant-detail') {
     const user = localStorage.getItem('user');
     if (!user) {
       next('/login');
