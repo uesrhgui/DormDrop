@@ -171,6 +171,8 @@ function getUserSpecificKey(baseKey) {
 // 保存对话历史到本地存储
 function saveChatHistory() {
   if (messages.value.length === 0) return;
+  // 只有欢迎语、还没有用户发言时不保存历史记录
+  if (!messages.value.some(msg => msg.role === 'user')) return;
   
   // 创建对话摘要（使用第一条用户消息作为标题）
   const firstUserMessage = messages.value.find(msg => msg.role === 'user');

@@ -76,6 +76,40 @@ const goToRegister = () => {
   router.push('/register');
 };
 
+// 登录后预生成AI欢迎语，写入该用户的对话历史，避免进入AI对话页时等待
+const initAiWelcome = async (user) => {
+  try {
+    const response = await fetch('/model/ai/welcome', {
+      method: 'GET',
+      credentials: 'include'
+    });
+    const data = await response.json();
+    if (data.code !== 0 || !data.data) return;
+    const storageKey = `aiChatHistory_${user.id}`;
+    let history = [];
+    try {
+      history = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    } catch (error) {
+      history = [];
+    }
+    if (!Array.isArray(history)) history = [];
+    // 只保留真正有过用户发言的对话，清理纯欢迎语对话，避免历史堆积
+    history = history.filter(chat => (chat.messages || []).some(msg => msg.role === 'user'));
+    const welcomeChat = {
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+      summary: '新对话',
+      modelId: '4',
+      messages: [{ role: 'assistant', content: data.data }],
+      lastUpdated: new Date().toISOString()
+    };
+    history.unshift(welcomeChat);
+    if (history.length > 20) history = history.slice(0, 20);
+    localStorage.setItem(storageKey, JSON.stringify(history));
+  } catch (error) {
+    console.error('生成AI欢迎语失败:', error);
+  }
+};
+
 const onSubmit = async () => {
   loading.value = true;
   try {
@@ -95,6 +129,7 @@ const onSubmit = async () => {
     console.log(data, '用户登录');
     if (data.code === 0 && data.data) {
       localStorage.setItem('user', JSON.stringify(data.data));
+      await initAiWelcome(data.data);
       showToast('登录成功');
       router.push('/profile');
     } else {

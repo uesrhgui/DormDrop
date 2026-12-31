@@ -159,6 +159,72 @@ public class RecommendServiceImpl implements RecommendService {
         return !Objects.equals(goods.getMerchantId(), userId);
     }
 
+    @Override
+    public String buildWelcomeMessage(Long userId) {
+        if (userId == null) {
+            return "您好，我是DormDrop AI助手，有什么可以帮您？";
+        }
+        List<Goods> recommended = recommend(userId, 3);
+        String focus = findRecentFocus(userId);
+        StringBuilder message = new StringBuilder();
+        if (StringUtils.isNotBlank(focus)) {
+            message.append("我注意到您最近关注「**").append(focus).append("**」，为您推荐以下商品：");
+        } else {
+            message.append("您好，我是DormDrop AI助手！为您推荐以下商品：");
+        }
+        if (recommended.isEmpty()) {
+            message.append("\n\n暂时没有可推荐的商品，您可以先逛逛首页，或者直接问我订单相关问题～");
+            return message.toString();
+        }
+        message.append("\n\n");
+        for (int i = 0; i < recommended.size(); i++) {
+            Goods goods = recommended.get(i);
+            message.append(i + 1).append(". **").append(goods.getGoodsName()).append("**");
+            if (goods.getGoodsPrice() != null) {
+                message.append("（¥").append(goods.getGoodsPrice()).append("）");
+            }
+            message.append("\n");
+        }
+        message.append("\n可以继续向我询问订单或商品相关问题哦～");
+        return message.toString();
+    }
+
+    /**
+     * 获取用户最近关注的关键词或商品
+     */
+    private String findRecentFocus(Long userId) {
+        List<SearchRecord> searchRecords = searchRecordService.listByUserId(userId);
+        for (SearchRecord record : searchRecords) {
+            if (StringUtils.isNotBlank(record.getKeyword())) {
+                return record.getKeyword().trim();
+            }
+        }
+        QueryWrapper<Favorite> favoriteWrapper = new QueryWrapper<>();
+        favoriteWrapper.eq("userId", userId);
+        favoriteWrapper.orderByDesc("createTime");
+        favoriteWrapper.last("limit 1");
+        List<Favorite> favorites = favoriteService.list(favoriteWrapper);
+        if (!favorites.isEmpty()) {
+            Goods goods = goodsService.getById(favorites.get(0).getGoodsId());
+            if (goods != null) {
+                return goods.getGoodsName();
+            }
+        }
+        QueryWrapper<Orders> orderWrapper = new QueryWrapper<>();
+        orderWrapper.eq("userId", userId);
+        orderWrapper.in("orderState", PAID_ORDER_STATES);
+        orderWrapper.orderByDesc("orderTime");
+        orderWrapper.last("limit 1");
+        List<Orders> orders = ordersService.list(orderWrapper);
+        if (!orders.isEmpty()) {
+            Goods goods = goodsService.getById(orders.get(0).getGoodsId());
+            if (goods != null) {
+                return goods.getGoodsName();
+            }
+        }
+        return null;
+    }
+
     /**
      * 构建用户-商品评分矩阵
      */
