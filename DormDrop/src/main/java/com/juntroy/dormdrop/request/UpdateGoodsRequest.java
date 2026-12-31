@@ -39,6 +39,11 @@ public class UpdateGoodsRequest {
     private String exchangeNote;
 
     /**
+     * 是否有生产日期和保质期
+     */
+    private Boolean hasExpiry;
+
+    /**
      * 状态 0 正常 1 已下架
      */
     private Integer status;

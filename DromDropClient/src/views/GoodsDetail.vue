@@ -10,7 +10,7 @@
     <div class="content">
       <!-- 商品图片 -->
       <div class="goods-img-container">
-        <img :src="goodsDetail.goodsImg" :alt="goodsDetail.goodsName" class="goods-img" />
+        <img :src="$img(goodsDetail.goodsImg)" :alt="goodsDetail.goodsName" class="goods-img" />
       </div>
       
       <!-- 商品信息 -->
@@ -26,7 +26,7 @@
         <!-- 商家信息 -->
         <div class="merchant-info" v-if="goodsDetail.merchantName">
           <div class="merchant-header">
-            <img :src="goodsDetail.merchantImg" :alt="goodsDetail.merchantName" class="merchant-avatar" />
+            <img :src="$img(goodsDetail.merchantImg)" :alt="goodsDetail.merchantName" class="merchant-avatar" />
             <span class="merchant-name">{{ goodsDetail.merchantName }}</span>
           </div>
         </div>
@@ -72,7 +72,7 @@
         <div class="order-panel-content">
           <!-- 商品信息 -->
           <div class="order-goods-info">
-            <img :src="goodsDetail.goodsImg" :alt="goodsDetail.goodsName" class="order-goods-img" />
+            <img :src="$img(goodsDetail.goodsImg)" :alt="goodsDetail.goodsName" class="order-goods-img" />
             <div class="order-goods-details">
               <h3 class="order-goods-name">{{ goodsDetail.goodsName }}</h3>
               <div class="order-goods-price">¥{{ goodsDetail.goodsPrice }}</div>
@@ -134,6 +134,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast, showConfirmDialog, ActionBar, ActionBarIcon, ActionBarButton } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 const route = useRoute()
 const router = useRouter()
@@ -192,7 +193,7 @@ const getGoodsDetail = async () => {
       goodsDetail.value = data.data
       getFavoriteStatus(goodsDetail.value.id || goodsId)
     } else {
-      showToast(data.message || '获取商品详情失败')
+      showToast(getErrorMessage(data, '获取商品详情失败'))
       // 使用模拟数据
       useMockData(goodsId)
     }
@@ -400,7 +401,7 @@ const submitOrder = async () => {
     } else if (data.code === 40101) {
       showToast('不能购买自己的商品')
     } else {
-      showToast(data.message || '下单失败')
+      showToast(getErrorMessage(data, '下单失败'))
     }
   } catch (error) {
     console.error('下单失败:', error)

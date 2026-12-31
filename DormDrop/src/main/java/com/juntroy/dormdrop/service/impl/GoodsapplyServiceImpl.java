@@ -50,10 +50,25 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
     @Override
     public Boolean addGoods(Long userId, GoodsAddRequest goodsAddRequest) {
 
-        if (goodsAddRequest.getGoodsTime() == null) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请选择上新时间");
-        } else if (goodsAddRequest.getGoodsTime().getTime() > System.currentTimeMillis()) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "上新时间不能早于当前时间");
+        Boolean hasExpiry = goodsAddRequest.getHasExpiry();
+        if (hasExpiry == null) {
+            hasExpiry = goodsAddRequest.getGoodsTime() != null || goodsAddRequest.getGoodsShelf() != null;
+        }
+        if (hasExpiry) {
+            if (goodsAddRequest.getGoodsTime() == null) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "请选择生产日期");
+            } else if (goodsAddRequest.getGoodsTime().getTime() > System.currentTimeMillis()) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间不能晚于当前时间");
+            }
+            if (goodsAddRequest.getGoodsShelf() == null) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "请填写商品保质期");
+            }
+            if (goodsAddRequest.getGoodsShelf() <= 0) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+            }
+            if (isExpired(goodsAddRequest.getGoodsTime(), goodsAddRequest.getGoodsShelf())){
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+            }
         }
         if (goodsAddRequest.getGoodsName() == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "请填写商品名称");
@@ -63,12 +78,6 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         }
         if (goodsAddRequest.getGoodsNum() == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "请填写商品数量");
-        }
-        if (goodsAddRequest.getGoodsShelf() == null) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "请填写商品保质期");
-        }
-        if (isExpired(goodsAddRequest.getGoodsTime(), goodsAddRequest.getGoodsShelf())){
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
         }
         if (goodsAddRequest.getGoodsClass() == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "请选择商品类型");
@@ -100,8 +109,8 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         goodsapply.setGoodsName(goodsAddRequest.getGoodsName());
         goodsapply.setGoodsPrice(goodsAddRequest.getGoodsPrice());
         goodsapply.setGoodsNum(goodsAddRequest.getGoodsNum());
-        goodsapply.setGoodsTime(goodsAddRequest.getGoodsTime());
-        goodsapply.setGoodsShelf(goodsAddRequest.getGoodsShelf());
+        goodsapply.setGoodsTime(hasExpiry ? goodsAddRequest.getGoodsTime() : null);
+        goodsapply.setGoodsShelf(hasExpiry ? goodsAddRequest.getGoodsShelf() : null);
         goodsapply.setGoodsDesc(goodsAddRequest.getGoodsDesc());
         goodsapply.setExchangeNote(StringUtils.trimToNull(goodsAddRequest.getExchangeNote()));
         goodsapply.setGoodsImg(goodsAddRequest.getGoodsImg());
@@ -162,7 +171,7 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         Goodsapply goodsapply = new Goodsapply();
         goodsapply.setId(id);
         goodsapply.setStatus("已取消");
-        goodsapply.setGoodsImg("http://localhost:80/upload/已删除.jpg");
+        goodsapply.setGoodsImg("/upload/已删除.jpg");
 
         Goodsapply apply = this.getById(id);
         String goodsImg = apply.getGoodsImg();
@@ -271,7 +280,7 @@ public class GoodsapplyServiceImpl extends ServiceImpl<GoodsapplyMapper, Goodsap
         Goodsapply updateApply = new Goodsapply();
         updateApply.setStatus("申请驳回");
         updateApply.setHandleTime(new Date());
-        updateApply.setGoodsImg("http://localhost:80/upload/已删除.jpg");
+        updateApply.setGoodsImg("/upload/已删除.jpg");
         if (!this.update(updateApply, wrapper)) {
             throw new BusinessException(ErrorCode.OPERATION_ERROR, "该申请已处理");
         }

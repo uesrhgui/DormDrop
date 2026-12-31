@@ -35,7 +35,7 @@
             @click="goToGoodsDetail(goods.id)"
           >
             <div class="recommend-img-container">
-              <img :src="goods.goodsImg" :alt="goods.goodsName" class="recommend-img" />
+              <img :src="$img(goods.goodsImg)" :alt="goods.goodsName" class="recommend-img" />
             </div>
             <div class="recommend-info">
               <h4 class="recommend-name">{{ goods.goodsName }}</h4>
@@ -67,7 +67,7 @@
           @click="goToGoodsDetail(goods.id)"
         >
           <div class="goods-img-container">
-            <img :src="goods.goodsImg" :alt="goods.goodsName" class="goods-img" />
+            <img :src="$img(goods.goodsImg)" :alt="goods.goodsName" class="goods-img" />
           </div>
           <div class="goods-info">
             <h3 class="goods-name">{{ goods.goodsName }}</h3>
@@ -104,6 +104,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter()
 
@@ -166,7 +167,7 @@ const getCategories = async () => {
         getGoodsList()
       }
     } else {
-      showToast(data.message || '获取分类失败')
+      showToast(getErrorMessage(data, '获取分类失败'))
     }
   } catch (error) {
     console.error('获取分类失败:', error)
@@ -206,7 +207,7 @@ const getGoodsList = async () => {
       
       hasMore.value = currentPage.value < data.data.pages
     } else {
-      showToast(data.message || '获取商品列表失败')
+      showToast(getErrorMessage(data, '获取商品列表失败'))
     }
   } catch (error) {
     console.error('获取商品列表失败:', error)

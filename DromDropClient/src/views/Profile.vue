@@ -7,7 +7,7 @@
       <!-- 用户信息卡片 -->
       <div class="user-header" v-if="user" @click="goToUserInfo">
         <div class="avatar-container">
-          <img :src="user.avatarUrl" class="avatar" />
+          <img :src="$img(user.avatarUrl)" class="avatar" />
         </div>
         <div class="user-info">
           <h2 class="username">{{ user.username || '用户' }}</h2>

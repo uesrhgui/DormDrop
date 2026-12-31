@@ -51,6 +51,11 @@ public class GoodsAddRequest {
     private String exchangeNote;
 
     /**
+     * 是否有生产日期和保质期
+     */
+    private Boolean hasExpiry;
+
+    /**
      * 商品类型
      */
     private Integer goodsClass;

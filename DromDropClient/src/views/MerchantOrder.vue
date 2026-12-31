@@ -32,7 +32,7 @@
           <!-- 第一行：用户信息 -->
           <div class="order-header">
             <div class="user-info">
-              <img :src="order.userImg" :alt="order.userName" class="user-avatar" />
+              <img :src="$img(order.userImg)" :alt="order.userName" class="user-avatar" />
               <span class="user-name">{{ order.userName }}</span>
             </div>
             <div class="order-state">{{ order.orderState }}</div>
@@ -40,7 +40,7 @@
           
           <!-- 第二行：商品信息 -->
           <div class="order-goods">
-            <img :src="order.goodsImg" :alt="order.goodsName" class="goods-img" />
+            <img :src="$img(order.goodsImg)" :alt="order.goodsName" class="goods-img" />
             <div class="goods-info">
               <h3 class="goods-name">{{ order.goodsName }}</h3>
               <p class="goods-desc">{{ order.remark || '无备注' }}</p>
@@ -169,7 +169,7 @@ export default {
         if (data.code === 0) {
           this.orderList = data.data || [];
         } else {
-          showToast(data.message || '获取订单失败');
+          showToast(this.getErrorMessage(data, '获取订单失败'));
           this.orderList = [];
         }
       } catch (error) {
@@ -238,7 +238,7 @@ export default {
             // 重新加载订单列表
             this.searchOrders();
           } else {
-            showToast(data.message || '开始配送失败');
+            showToast(this.getErrorMessage(data, '开始配送失败'));
           }
         } catch (error) {
           console.error('开始配送失败:', error);

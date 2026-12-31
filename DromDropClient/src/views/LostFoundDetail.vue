@@ -17,7 +17,7 @@
         </div>
         <h2 class="post-title">{{ post.title }}</h2>
         <div class="author-row">
-          <img :src="post.authorAvatar || defaultAvatar" class="author-avatar" alt="头像" />
+          <img :src="$img(post.authorAvatar || defaultAvatar)" class="author-avatar" alt="头像" />
           <span class="author-name">{{ post.authorName || '用户' }}</span>
         </div>
         <p class="post-content">{{ post.content }}</p>
@@ -26,7 +26,7 @@
           <img
             v-for="(img, index) in post.imageList"
             :key="index"
-            :src="img"
+            :src="$img(img)"
             class="post-image"
             alt="帖子图片"
             @click="previewImage(index)"
@@ -54,7 +54,7 @@
         <h3 class="section-title">评论（{{ comments.length }}）</h3>
         <div class="comment-list" v-if="comments.length > 0">
           <div v-for="comment in comments" :key="comment.id" class="comment-item">
-            <img :src="comment.authorAvatar || defaultAvatar" class="comment-avatar" alt="头像" />
+            <img :src="$img(comment.authorAvatar || defaultAvatar)" class="comment-avatar" alt="头像" />
             <div class="comment-body">
               <div class="comment-top">
                 <span class="comment-author">{{ comment.authorName || '用户' }}</span>
@@ -101,6 +101,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast, showConfirmDialog, showImagePreview } from 'vant'
+import { resolveImageUrl } from '../utils/image'
 
 const route = useRoute()
 const router = useRouter()
@@ -163,7 +164,7 @@ const formatTime = (timeString) => {
 const previewImage = (index) => {
   if (post.value && post.value.imageList && post.value.imageList.length > 0) {
     showImagePreview({
-      images: post.value.imageList,
+      images: post.value.imageList.map(resolveImageUrl),
       startPosition: index
     })
   }

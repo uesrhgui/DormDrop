@@ -15,7 +15,7 @@
           class="favorite-card"
           @click="goToDetail(goods)"
         >
-          <img :src="goods.goodsImg" :alt="goods.goodsName" class="goods-img" />
+          <img :src="$img(goods.goodsImg)" :alt="goods.goodsName" class="goods-img" />
           <div class="goods-info">
             <h3 class="goods-name">{{ goods.goodsName }}</h3>
             <div class="goods-price">¥{{ goods.goodsPrice }}</div>

@@ -16,7 +16,7 @@
           @click="openChat(item)"
         >
           <div class="avatar-wrapper">
-            <img :src="item.peerAvatar || defaultAvatar" class="peer-avatar" alt="头像" />
+            <img :src="$img(item.peerAvatar || defaultAvatar)" class="peer-avatar" alt="头像" />
             <span v-if="item.unreadCount > 0" class="unread-badge">
               {{ item.unreadCount > 99 ? '99+' : item.unreadCount }}
             </span>

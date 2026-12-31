@@ -32,7 +32,7 @@
           <!-- 第一行：商家信息 -->
           <div class="order-header">
             <div class="merchant-info">
-              <img :src="order.merchantImg" :alt="order.merchantName" class="merchant-avatar" />
+              <img :src="$img(order.merchantImg)" :alt="order.merchantName" class="merchant-avatar" />
               <span class="merchant-name">{{ order.merchantName }}</span>
             </div>
             <div class="order-state">{{ order.orderState }}</div>
@@ -40,7 +40,7 @@
           
           <!-- 第二行：商品信息 -->
           <div class="order-goods">
-            <img :src="order.goodsImg" :alt="order.goodsName" class="goods-img" />
+            <img :src="$img(order.goodsImg)" :alt="order.goodsName" class="goods-img" />
             <div class="goods-info">
               <h3 class="goods-name">{{ order.goodsName }}</h3>
               <p class="goods-desc">{{ order.goodsDesc }}</p>
@@ -75,6 +75,7 @@
 
 <script>
 import { showToast } from 'vant';
+import { getErrorMessage } from '../utils/error'
 
 export default {
   name: 'Order',
@@ -119,7 +120,7 @@ export default {
         if (data.code === 0) {
           this.orderList = data.data || [];
         } else {
-          showToast(data.message || '获取订单失败');
+          showToast(getErrorMessage(data, '获取订单失败'));
           this.orderList = [];
         }
       } catch (error) {

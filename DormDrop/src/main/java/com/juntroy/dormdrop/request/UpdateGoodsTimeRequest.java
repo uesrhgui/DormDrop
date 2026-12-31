@@ -13,4 +13,8 @@ public class UpdateGoodsTimeRequest {
     private Integer id;
     private Date goodsTime;
     private Integer goodsShelf;
+    /**
+     * 是否有生产日期和保质期
+     */
+    private Boolean hasExpiry;
 }

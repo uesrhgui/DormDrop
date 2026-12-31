@@ -9,8 +9,17 @@
     
     <div class="form-content">
       <van-form @submit="onSubmit">
-        <!-- 可编辑的生产日期 -->
+        <!-- 是否有生产日期和保质期 -->
         <van-cell-group>
+          <van-cell center title="有生产日期和保质期" label="服饰等商品可关闭">
+            <template #right-icon>
+              <van-checkbox v-model="form.hasExpiry" shape="square" />
+            </template>
+          </van-cell>
+        </van-cell-group>
+
+        <!-- 可编辑的生产日期 -->
+        <van-cell-group v-if="form.hasExpiry">
           <van-field
             v-model="form.goodsTime"
             is-link
@@ -21,9 +30,9 @@
             :rules="[{ required: true, message: '请选择生产日期' }]"
           />
         </van-cell-group>
-        
+
         <!-- 可编辑的保质天数 -->
-        <van-cell-group>
+        <van-cell-group v-if="form.hasExpiry">
           <van-field
             v-model="form.goodsShelf"
             label="保质天数"
@@ -81,7 +90,8 @@ const goodsId = computed(() => route.query.goodsId)
 const form = ref({
   id: '',
   goodsTime: '',
-  goodsShelf: 1
+  goodsShelf: 1,
+  hasExpiry: true
 })
 
 // 是否显示日期选择器
@@ -159,8 +169,9 @@ const onSubmit = async () => {
     // 准备提交数据，只包含必要的字段
     const requestData = {
       id: parseInt(form.value.id),
-      goodsTime: form.value.goodsTime,
-      goodsShelf: parseInt(form.value.goodsShelf)
+      hasExpiry: form.value.hasExpiry,
+      goodsTime: form.value.hasExpiry ? form.value.goodsTime : null,
+      goodsShelf: form.value.hasExpiry ? parseInt(form.value.goodsShelf) : null
     }
     
     console.log('提交修改日期数据:', requestData)

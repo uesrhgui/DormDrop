@@ -75,7 +75,7 @@
         </div>
         <div v-for="(message, index) in messages" :key="index" :class="['message-item', message.role]">
           <div class="avatar">
-            <img v-if="message.role === 'user' && user.avatarUrl" :src="user.avatarUrl" class="user-avatar" />
+            <img v-if="message.role === 'user' && user.avatarUrl" :src="$img(user.avatarUrl)" class="user-avatar" />
             <span v-else>{{ message.role === 'user' ? '👤' : '🤖' }}</span>
           </div>
           <div class="message-content">

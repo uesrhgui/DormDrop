@@ -34,8 +34,8 @@ public class imgUploadUtil {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "上传图片失败");
         }
         System.out.println(file1.getAbsolutePath());
-        //返回文件访问路径
-        return "http://localhost:80/upload/" + id + "/" + replace;
+        //返回文件相对访问路径，前端根据当前访问地址自动拼接
+        return "/upload/" + id + "/" + replace;
     }
 
     public static String handleChatFileUpload(Long userId, MultipartFile file) {
@@ -59,7 +59,7 @@ public class imgUploadUtil {
         } catch (IOException e) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "上传图片失败");
         }
-        return "http://localhost:80/upload/chat/" + id + "/" + replace;
+        return "/upload/chat/" + id + "/" + replace;
     }
 
     public static String handleLostFoundFileUpload(Long userId, MultipartFile file) {
@@ -83,7 +83,7 @@ public class imgUploadUtil {
         } catch (IOException e) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "上传图片失败");
         }
-        return "http://localhost:80/upload/lostfound/" + id + "/" + replace;
+        return "/upload/lostfound/" + id + "/" + replace;
     }
 
     public static String handleAuctionFileUpload(Long userId, MultipartFile file) {
@@ -107,7 +107,7 @@ public class imgUploadUtil {
         } catch (IOException e) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "上传图片失败");
         }
-        return "http://localhost:80/upload/auction/" + id + "/" + replace;
+        return "/upload/auction/" + id + "/" + replace;
     }
 
     public static void deleteImg(String imgName) {

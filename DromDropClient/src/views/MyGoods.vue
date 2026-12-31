@@ -34,7 +34,7 @@
           <!-- 第一层：图片和基本信息 -->
           <div class="goods-layer layer-1">
             <div class="goods-image-container">
-              <img :src="goods.goodsImg" :alt="goods.goodsName" class="goods-image" />
+              <img :src="$img(goods.goodsImg)" :alt="goods.goodsName" class="goods-image" />
             </div>
             <div class="goods-basic-info">
               <h3 class="goods-name">{{ goods.goodsName }}</h3>
@@ -52,11 +52,11 @@
           <div class="goods-layer layer-2">
             <span class="goods-time-info">
               <i class="time-icon"></i>
-              生产时间: {{ formatDate(goods.goodsTime) }}
+              生产时间: {{ goods.goodsTime ? formatDate(goods.goodsTime) : '无' }}
             </span>
             <span class="goods-shelf-info">
               <i class="shelf-icon"></i>
-              保质天数: {{ goods.goodsShelf }}天
+              保质天数: {{ goods.goodsShelf != null ? goods.goodsShelf + '天' : '无' }}
             </span>
           </div>
           
@@ -113,6 +113,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter()
 
@@ -151,7 +152,7 @@ const getGoodsClasses = async () => {
     if (data.code === 0) {
       goodsClasses.value = data.data
     } else {
-      showToast(data.message || '获取商品分类失败')
+      showToast(getErrorMessage(data, '获取商品分类失败'))
     }
   } catch (error) {
     console.error('获取商品分类失败:', error)
@@ -197,7 +198,7 @@ const getMyGoods = async (goodsName = '') => {
     if (data.code === 0) {
       goodsList.value = data.data || []
     } else {
-      showToast(data.message || '获取商品列表失败')
+      showToast(getErrorMessage(data, '获取商品列表失败'))
       goodsList.value = []
     }
   } catch (error) {

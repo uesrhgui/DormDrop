@@ -33,7 +33,7 @@
         <el-table-column prop="applicantId" label="申请人ID" width="100" align="center" />
         <el-table-column label="商品图片" width="90" align="center">
           <template #default="{ row }">
-            <img v-if="row.goodsImg" :src="row.goodsImg" class="goods-img" alt="商品图片" />
+            <img v-if="row.goodsImg" :src="$img(row.goodsImg)" class="goods-img" alt="商品图片" />
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -44,7 +44,9 @@
         <el-table-column label="生产时间" width="110" align="center">
           <template #default="{ row }">{{ formatDate(row.goodsTime) || '-' }}</template>
         </el-table-column>
-        <el-table-column prop="goodsShelf" label="保质期(天)" width="100" align="center" />
+        <el-table-column label="保质期(天)" width="100" align="center">
+          <template #default="{ row }">{{ row.goodsShelf != null ? row.goodsShelf : '无' }}</template>
+        </el-table-column>
         <el-table-column prop="goodsDesc" label="商品说明" min-width="150" show-overflow-tooltip />
         <el-table-column prop="exchangeNote" label="换物备注" min-width="140" show-overflow-tooltip />
         <el-table-column label="申请时间" width="165" align="center">
@@ -90,12 +92,12 @@
         <el-descriptions-item label="商品价格">{{ detail.goodsPrice }}</el-descriptions-item>
         <el-descriptions-item label="数量">{{ detail.goodsNum }}</el-descriptions-item>
         <el-descriptions-item label="生产时间">{{ formatDate(detail.goodsTime) || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="保质期(天)">{{ detail.goodsShelf }}</el-descriptions-item>
+        <el-descriptions-item label="保质期(天)">{{ detail.goodsShelf != null ? detail.goodsShelf : '无' }}</el-descriptions-item>
         <el-descriptions-item label="申请时间">{{ formatDateTime(detail.applyTime) || '-' }}</el-descriptions-item>
         <el-descriptions-item label="处理时间">{{ formatDateTime(detail.handleTime) || '-' }}</el-descriptions-item>
         <el-descriptions-item label="处理状态">{{ detail.status }}</el-descriptions-item>
         <el-descriptions-item label="商品图片">
-          <img v-if="detail.goodsImg" :src="detail.goodsImg" class="detail-img" alt="商品图片" />
+          <img v-if="detail.goodsImg" :src="$img(detail.goodsImg)" class="detail-img" alt="商品图片" />
         </el-descriptions-item>
         <el-descriptions-item label="商品说明" :span="2">{{ detail.goodsDesc || '-' }}</el-descriptions-item>
         <el-descriptions-item label="换物备注" :span="2">{{ detail.exchangeNote || '-' }}</el-descriptions-item>

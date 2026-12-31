@@ -19,14 +19,14 @@
       >
         <img
           v-if="!isOwn(message)"
-          :src="peerAvatar || defaultAvatar"
+          :src="$img(peerAvatar || defaultAvatar)"
           class="message-avatar"
           alt="头像"
         />
         <div class="message-content">
           <div v-if="message.messageType === 'image'" class="image-bubble">
             <img
-              :src="message.content"
+              :src="$img(message.content)"
               class="chat-image"
               alt="图片消息"
               @click="previewImage(message.content)"
@@ -74,6 +74,7 @@
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast, showImagePreview } from 'vant'
+import { resolveImageUrl } from '../utils/image'
 
 const route = useRoute()
 const router = useRouter()
@@ -145,7 +146,7 @@ const scrollToBottom = () => {
 
 const previewImage = (url) => {
   if (url) {
-    showImagePreview([url])
+    showImagePreview([resolveImageUrl(url)])
   }
 }
 

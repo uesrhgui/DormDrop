@@ -48,7 +48,7 @@
         <h3 class="section-title">商品信息</h3>
         <div class="goods-info">
           <img 
-            :src="orderDetail.goodsImg" 
+            :src="$img(orderDetail.goodsImg)" 
             :alt="orderDetail.goodsName" 
             class="goods-img"
             @click="goToGoodsDetail"
@@ -67,7 +67,7 @@
       <div class="merchant-section">
         <h3 class="section-title">商家信息</h3>
         <div class="merchant-info">
-          <img :src="orderDetail.merchantImg" :alt="orderDetail.merchantName" class="merchant-avatar" />
+          <img :src="$img(orderDetail.merchantImg)" :alt="orderDetail.merchantName" class="merchant-avatar" />
           <span class="merchant-name">{{ orderDetail.merchantName }}</span>
           <van-button
             size="small"
@@ -149,6 +149,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast, showConfirmDialog } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 export default {
   name: 'OrderDetail',
@@ -248,7 +249,7 @@ export default {
           // 设置步骤条激活状态
           activeStep.value = stepMap[orderDetail.value.orderState] || 0
         } else {
-          showToast(data.message || '获取订单详情失败')
+          showToast(getErrorMessage(data, '获取订单详情失败'))
         }
       } catch (error) {
         console.error('获取订单详情失败:', error)
@@ -279,7 +280,7 @@ export default {
             // 刷新订单详情
             getOrderDetail()
           } else {
-            showToast(data.message || '支付失败')
+            showToast(getErrorMessage(data, '支付失败'))
           }
         } catch (error) {
           console.error('支付失败:', error)
@@ -309,7 +310,7 @@ export default {
             // 刷新订单详情
             getOrderDetail()
           } else {
-            showToast(data.message || '取消失败')
+            showToast(getErrorMessage(data, '取消失败'))
           }
         } catch (error) {
           console.error('取消失败:', error)
@@ -339,7 +340,7 @@ export default {
             // 刷新订单详情
             getOrderDetail()
           } else {
-            showToast(data.message || '确认失败')
+            showToast(getErrorMessage(data, '确认失败'))
           }
         } catch (error) {
           console.error('确认失败:', error)

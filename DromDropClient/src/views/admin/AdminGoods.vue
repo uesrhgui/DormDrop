@@ -46,7 +46,7 @@
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column label="商品图片" width="90" align="center">
           <template #default="{ row }">
-            <img v-if="row.goodsImg" :src="row.goodsImg" class="goods-img" alt="商品图片" />
+            <img v-if="row.goodsImg" :src="$img(row.goodsImg)" class="goods-img" alt="商品图片" />
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -61,7 +61,9 @@
         <el-table-column label="生产时间" width="110" align="center">
           <template #default="{ row }">{{ formatDate(row.goodsTime) || '-' }}</template>
         </el-table-column>
-        <el-table-column prop="goodsShelf" label="保质期(天)" width="100" align="center" />
+        <el-table-column label="保质期(天)" width="100" align="center">
+          <template #default="{ row }">{{ row.goodsShelf != null ? row.goodsShelf : '无' }}</template>
+        </el-table-column>
         <el-table-column prop="goodsDesc" label="商品说明" min-width="150" show-overflow-tooltip />
         <el-table-column prop="exchangeNote" label="换物备注" min-width="140" show-overflow-tooltip />
         <el-table-column label="状态" width="90" align="center">
@@ -122,7 +124,10 @@
         <el-form-item label="剩余数量" prop="remainNum">
           <el-input-number v-model="form.remainNum" :min="1" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="生产时间" prop="goodsTime">
+        <el-form-item label="有效期">
+          <el-checkbox v-model="form.hasExpiry">有生产日期和保质期</el-checkbox>
+        </el-form-item>
+        <el-form-item label="生产时间" prop="goodsTime" v-if="form.hasExpiry">
           <el-date-picker
             v-model="form.goodsTime"
             type="date"
@@ -131,7 +136,7 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="保质期(天)" prop="goodsShelf">
+        <el-form-item label="保质期(天)" prop="goodsShelf" v-if="form.hasExpiry">
           <el-input-number v-model="form.goodsShelf" :min="1" style="width: 100%" />
         </el-form-item>
         <el-form-item label="商品说明" prop="goodsDesc">
@@ -199,6 +204,7 @@ const defaultForm = () => ({
   remainNum: 1,
   goodsTime: '',
   goodsShelf: 1,
+  hasExpiry: true,
   goodsDesc: '',
   exchangeNote: '',
   goodsClass: null,
@@ -277,7 +283,12 @@ const handleEdit = async (row) => {
   try {
     const data = await getAdminGoods(row.id)
     Object.assign(form, data)
+    form.hasExpiry = Boolean(data.goodsTime) || (data.goodsShelf !== null && data.goodsShelf !== undefined)
     form.goodsTime = formatDate(data.goodsTime)
+    if (!form.hasExpiry) {
+      form.goodsTime = ''
+      form.goodsShelf = null
+    }
     form.exchangeNote = data.exchangeNote || ''
     dialogVisible.value = true
   } catch (error) {
@@ -291,6 +302,11 @@ const submitForm = () => {
     submitting.value = true
     try {
       const payload = { ...form }
+      if (!payload.hasExpiry) {
+        payload.goodsTime = null
+        payload.goodsShelf = null
+      }
+      delete payload.hasExpiry
       if (payload.id) {
         await updateAdminGoods(payload)
         ElMessage.success('修改成功')

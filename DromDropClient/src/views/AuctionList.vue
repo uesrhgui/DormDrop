@@ -20,7 +20,7 @@
       </template>
     </van-search>
 
-    <van-tabs v-model="activeTab" @change="handleTabChange">
+    <van-tabs v-model:active="activeTab" @change="handleTabChange">
       <van-tab title="全部" name="all"></van-tab>
       <van-tab title="进行中" name="进行中"></van-tab>
       <van-tab title="已成交" name="已成交"></van-tab>
@@ -37,7 +37,7 @@
           @click="goDetail(item.id)"
         >
           <div class="img-wrap">
-            <img :src="item.goodsImg || defaultImg" class="auction-img" alt="拍品图片" />
+            <img :src="$img(item.goodsImg || defaultImg)" class="auction-img" alt="拍品图片" />
           </div>
           <div class="auction-body">
             <div class="auction-top">
@@ -211,7 +211,10 @@ const handleSearch = () => {
   getList(true)
 }
 
-const handleTabChange = () => {
+const handleTabChange = (name) => {
+  if (name) {
+    activeTab.value = name
+  }
   getList(true)
 }
 

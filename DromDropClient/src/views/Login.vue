@@ -62,6 +62,7 @@
 import { useRouter } from "vue-router";
 import { ref } from "vue";
 import { showToast } from "vant";
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter();
 
@@ -97,7 +98,7 @@ const onSubmit = async () => {
       showToast('登录成功');
       router.push('/profile');
     } else {
-      showToast(data.message || '登录失败');
+      showToast(getErrorMessage(data, '登录失败'));
     }
   } catch (error) {
     console.error('登录失败:', error);

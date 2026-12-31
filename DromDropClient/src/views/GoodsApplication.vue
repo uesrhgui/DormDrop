@@ -25,7 +25,7 @@
           @click="viewApplicationDetail(application)"
         >
           <div class="item-header">
-            <img :src="application.goodsImg" :alt="application.goodsName" class="goods-image" />
+            <img :src="$img(application.goodsImg)" :alt="application.goodsName" class="goods-image" />
             <div class="goods-info">
               <h3 class="goods-name">{{ application.goodsName }}</h3>
               <div class="goods-price">¥{{ application.goodsPrice }}</div>
@@ -93,6 +93,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast, showConfirmDialog } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter()
 
@@ -134,7 +135,7 @@ const getGoodsClasses = async () => {
     if (data.code === 0) {
       goodsClasses.value = data.data
     } else {
-      showToast(data.message || '获取商品分类失败')
+      showToast(getErrorMessage(data, '获取商品分类失败'))
     }
   } catch (error) {
     console.error('获取商品分类失败:', error)
@@ -167,7 +168,7 @@ const getApplications = async (status) => {
     if (data.code === 0) {
       applications.value = data.data || []
     } else {
-      showToast(data.message || '获取申请列表失败')
+      showToast(getErrorMessage(data, '获取申请列表失败'))
       applications.value = []
     }
   } catch (error) {
@@ -271,7 +272,7 @@ const cancelApplicationRequest = async (applicationId) => {
       const currentStatus = tabTitles[activeTab.value]
       getApplications(currentStatus)
     } else {
-      showToast(data.message || '取消申请失败')
+      showToast(getErrorMessage(data, '取消申请失败'))
     }
   } catch (error) {
     console.error('取消申请失败:', error)

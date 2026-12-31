@@ -87,6 +87,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { showToast, showConfirmDialog } from 'vant';
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter();
 
@@ -172,7 +173,7 @@ const submitApplication = async () => {
       showToast('请先登录');
       router.push('/login');
     } else {
-      showToast(data.message || '申请失败');
+      showToast(getErrorMessage(data, '申请失败'));
     }
   } catch (error) {
     console.error('申请失败:', error);
@@ -200,7 +201,7 @@ const cancelApplication = async () => {
       showToast('请先登录');
       router.push('/login');
     } else {
-      showToast(data.message || '取消失败');
+      showToast(getErrorMessage(data, '取消失败'));
     }
   } catch (error) {
     console.error('取消失败:', error);
@@ -224,7 +225,7 @@ const loadApplications = async () => {
       showToast('请先登录');
       router.push('/login');
     } else {
-      showToast(data.message || '加载申请记录失败');
+      showToast(getErrorMessage(data, '加载申请记录失败'));
     }
   } catch (error) {
     console.error('加载申请记录失败:', error);

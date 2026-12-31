@@ -75,6 +75,7 @@
 import { useRouter } from "vue-router";
 import { ref, reactive, onMounted } from "vue";
 import { showToast } from "vant";
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter();
 
@@ -178,9 +179,9 @@ const onSubmit = async () => {
     } else {
       // 根据错误类型显示不同的错误信息
       if (result.code === 50000) {
-        errors.oldPassword = result.message || '原密码错误';
+        errors.oldPassword = getErrorMessage(result, '原密码错误');
       } else {
-        showToast({ message: result.message || '修改失败', type: 'fail' });
+        showToast({ message: getErrorMessage(result, '修改失败'), type: 'fail' });
       }
     }
   } catch (error) {

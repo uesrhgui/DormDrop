@@ -45,7 +45,7 @@
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column label="头像" width="80" align="center">
           <template #default="{ row }">
-            <img v-if="row.avatarUrl" :src="row.avatarUrl" class="avatar-img" alt="头像" />
+            <img v-if="row.avatarUrl" :src="$img(row.avatarUrl)" class="avatar-img" alt="头像" />
             <span v-else>-</span>
           </template>
         </el-table-column>

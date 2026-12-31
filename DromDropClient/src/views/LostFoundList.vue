@@ -15,7 +15,7 @@
       </template>
     </van-search>
 
-    <van-tabs v-model="activeTab" @change="handleTabChange">
+    <van-tabs v-model:active="activeTab" @change="handleTabChange">
       <van-tab title="全部" name="all"></van-tab>
       <van-tab title="失物招领" name="found"></van-tab>
       <van-tab title="寻物求助" name="lost"></van-tab>
@@ -41,14 +41,14 @@
             <img
               v-for="(img, index) in post.imageList.slice(0, 3)"
               :key="index"
-              :src="img"
+              :src="$img(img)"
               class="post-image"
               alt="帖子图片"
             />
           </div>
           <div class="post-footer">
             <div class="author">
-              <img :src="post.authorAvatar || defaultAvatar" class="author-avatar" alt="头像" />
+              <img :src="$img(post.authorAvatar || defaultAvatar)" class="author-avatar" alt="头像" />
               <span class="author-name">{{ post.authorName || '用户' }}</span>
             </div>
             <div class="post-meta">
@@ -184,7 +184,10 @@ const handleSearch = () => {
   getList(true)
 }
 
-const handleTabChange = () => {
+const handleTabChange = (name) => {
+  if (name) {
+    activeTab.value = name
+  }
   getList(true)
 }
 

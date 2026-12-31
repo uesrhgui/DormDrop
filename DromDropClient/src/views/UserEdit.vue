@@ -38,6 +38,7 @@
 import { useRoute, useRouter } from "vue-router";
 import { ref, onMounted } from "vue";
 import { showConfirmDialog, showToast } from "vant";
+import { getErrorMessage } from '../utils/error'
 
 const route = useRoute();
 const router = useRouter();
@@ -148,7 +149,7 @@ const onSubmit = async () => {
       router.back();
     } else {
       showToast({
-        message: result.message || '修改失败',
+        message: getErrorMessage(result, '修改失败'),
         type: 'fail'
       });
     }

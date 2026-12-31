@@ -67,8 +67,17 @@
           </van-field>
         </van-cell-group>
         
-        <!-- 生产日期 -->
+        <!-- 是否有生产日期和保质期 -->
         <van-cell-group>
+          <van-cell center title="有生产日期和保质期" label="服饰等商品可关闭">
+            <template #right-icon>
+              <van-checkbox v-model="form.hasExpiry" shape="square" />
+            </template>
+          </van-cell>
+        </van-cell-group>
+
+        <!-- 生产日期 -->
+        <van-cell-group v-if="form.hasExpiry">
           <van-field
             v-model="form.goodsTime"
             is-link
@@ -79,9 +88,9 @@
             :rules="[{ required: true, message: '请选择生产日期' }]"
           />
         </van-cell-group>
-        
+
         <!-- 保质天数 -->
-        <van-cell-group>
+        <van-cell-group v-if="form.hasExpiry">
           <van-field
             v-model="form.goodsShelf"
             label="保质天数"
@@ -181,6 +190,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast, showConfirmDialog, Popup, Picker, DatePicker } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter()
 
@@ -194,6 +204,7 @@ const form = ref({
   goodsShelf: 1,
   goodsDesc: '',
   exchangeNote: '',
+  hasExpiry: true,
   goodsClass: ''
 })
 
@@ -251,8 +262,8 @@ const getGoodsClasses = async () => {
       }))
       console.log('商品分类列表设置成功:', goodsClasses.value)
     } else {
-      console.error('获取商品分类失败:', data.message)
-      showToast(data.message || '获取商品分类失败')
+      console.error('获取商品分类失败:', getErrorMessage(data, '获取商品分类失败'))
+      showToast(getErrorMessage(data, '获取商品分类失败'))
     }
   } catch (error) {
     console.error('获取商品分类失败:', error)
@@ -382,10 +393,11 @@ const onSubmit = async () => {
       goodsImg: fileList.value.length > 0 ? fileList.value[0].file.name : '', // 传递商品图片的名称
       goodsPrice: parseFloat(form.value.goodsPrice),
       goodsNum: parseInt(form.value.goodsNum),
-      goodsTime: form.value.goodsTime,
-      goodsShelf: form.value.goodsShelf,
+      goodsTime: form.value.hasExpiry ? form.value.goodsTime : null,
+      goodsShelf: form.value.hasExpiry ? form.value.goodsShelf : null,
       goodsDesc: form.value.goodsDesc,
       exchangeNote: form.value.exchangeNote || null,
+      hasExpiry: form.value.hasExpiry,
       goodsClass: parseInt(form.value.goodsClass)
     }
     
@@ -430,7 +442,7 @@ const onSubmit = async () => {
       // 返回商品申请列表页面
       router.push('/goods-application')
     } else {
-      showToast(goodsData.message || '商品申请提交失败')
+      showToast(getErrorMessage(goodsData, '商品申请提交失败'))
     }
     
   } catch (error) {
@@ -465,7 +477,7 @@ const submitImageUpload = async () => {
       const fileName = data.data || file.file.name
       return { success: true, fileName: fileName }
     } else {
-      console.warn('图片上传失败:', data.message)
+      console.warn('图片上传失败:', getErrorMessage(data, '图片上传失败'))
       return { success: false, fileName: '' }
     }
   } catch (error) {

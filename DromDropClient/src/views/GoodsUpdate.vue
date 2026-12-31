@@ -30,7 +30,7 @@
         <van-cell-group>
           <van-cell title="商品图片" />
           <div class="image-display" v-if="form.goodsImg">
-            <img :src="form.goodsImg" alt="商品图片" class="current-image" />
+            <img :src="$img(form.goodsImg)" alt="商品图片" class="current-image" />
             <span class="image-hint">商品图片暂不支持修改</span>
           </div>
         </van-cell-group>
@@ -66,8 +66,17 @@
           </van-field>
         </van-cell-group>
         
-        <!-- 生产日期 -->
+        <!-- 是否有生产日期和保质期 -->
         <van-cell-group>
+          <van-cell center title="有生产日期和保质期" label="服饰等商品可关闭">
+            <template #right-icon>
+              <van-checkbox v-model="form.hasExpiry" shape="square" />
+            </template>
+          </van-cell>
+        </van-cell-group>
+
+        <!-- 生产日期 -->
+        <van-cell-group v-if="form.hasExpiry">
           <van-field
             v-model="form.goodsTime"
             is-link
@@ -78,9 +87,9 @@
             :rules="[{ required: true, message: '请选择生产日期' }]"
           />
         </van-cell-group>
-        
+
         <!-- 保质天数 -->
-        <van-cell-group>
+        <van-cell-group v-if="form.hasExpiry">
           <van-field
             v-model="form.goodsShelf"
             label="保质天数"
@@ -178,6 +187,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { showToast } from 'vant'
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter()
 const route = useRoute()
@@ -197,6 +207,7 @@ const form = ref({
   goodsShelf: 1,
   goodsDesc: '',
   exchangeNote: '',
+  hasExpiry: true,
   status: '0' // 0:正常 1:已下架
 })
 
@@ -266,13 +277,14 @@ const getGoodsDetail = async () => {
         goodsPrice: goods.goodsPrice || '',
         remainNum: goods.remainNum || '',
         goodsTime: formatDate(goods.goodsTime),
-        goodsShelf: goods.goodsShelf || 1,
+        goodsShelf: goods.goodsShelf !== null && goods.goodsShelf !== undefined ? goods.goodsShelf : 1,
         goodsDesc: goods.goodsDesc || '',
         exchangeNote: goods.exchangeNote || '',
+        hasExpiry: Boolean(goods.goodsTime) || (goods.goodsShelf !== null && goods.goodsShelf !== undefined),
         status: goods.status !== undefined ? goods.status.toString() : '0'
       }
     } else {
-      showToast(data.message || '获取商品详情失败')
+      showToast(getErrorMessage(data, '获取商品详情失败'))
       router.back()
     }
   } catch (error) {
@@ -362,11 +374,12 @@ const onSubmit = async () => {
     // 准备提交数据，不包含商品名称和价格（这两个字段不可修改）
     const requestData = {
       id: parseInt(form.value.id),
-      goodsTime: form.value.goodsTime,
+      goodsTime: form.value.hasExpiry ? form.value.goodsTime : null,
       remainNum: parseInt(form.value.remainNum),
-      goodsShelf: parseInt(form.value.goodsShelf),
+      goodsShelf: form.value.hasExpiry ? parseInt(form.value.goodsShelf) : null,
       goodsDesc: form.value.goodsDesc,
       exchangeNote: form.value.exchangeNote,
+      hasExpiry: form.value.hasExpiry,
       status: parseInt(form.value.status)
     }
     

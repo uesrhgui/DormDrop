@@ -9,13 +9,13 @@
 
     <div class="content" v-if="auction">
       <div class="auction-card">
-        <img :src="auction.goodsImg || defaultImg" class="detail-img" alt="拍品图片" />
+        <img :src="$img(auction.goodsImg || defaultImg)" class="detail-img" alt="拍品图片" />
         <div class="detail-header">
           <span class="status-tag" :class="statusClass(auction.status)">{{ auction.status }}</span>
           <h2 class="detail-title">{{ auction.goodsName }}</h2>
         </div>
         <div class="merchant-row">
-          <img :src="auction.merchantAvatar || defaultAvatar" class="merchant-avatar" alt="商家头像" />
+          <img :src="$img(auction.merchantAvatar || defaultAvatar)" class="merchant-avatar" alt="商家头像" />
           <span>{{ auction.merchantName || '商家' }}</span>
         </div>
         <p class="detail-desc">{{ auction.goodsDesc || '暂无描述' }}</p>
@@ -26,7 +26,7 @@
           <div class="price-label">当前最高价</div>
           <div class="price-value">¥{{ auction.currentPrice }}</div>
           <div class="bidder-info" v-if="auction.highestBidderId">
-            <img :src="auction.highestBidderAvatar || defaultAvatar" class="bidder-avatar" alt="头像" />
+            <img :src="$img(auction.highestBidderAvatar || defaultAvatar)" class="bidder-avatar" alt="头像" />
             <span>
               {{ auction.highestBidderName || '用户' }}
               {{ auction.highestBidTime ? formatTime(auction.highestBidTime) : '' }}
@@ -89,7 +89,7 @@
         <div class="bid-list" v-if="bids.length > 0">
           <div v-for="(bid, index) in bids" :key="bid.id" class="bid-item">
             <div class="bid-user">
-              <img :src="bid.bidderAvatar || defaultAvatar" class="bid-avatar" alt="头像" />
+              <img :src="$img(bid.bidderAvatar || defaultAvatar)" class="bid-avatar" alt="头像" />
               <span class="bid-name">{{ bid.bidderName || '用户' }}</span>
               <span v-if="index === 0" class="top-tag">最高</span>
             </div>

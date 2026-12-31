@@ -9,7 +9,7 @@
     
     <div class="user-header">
       <div class="avatar-container">
-        <img :src="user?.avatarUrl || 'https://sf1-ttcdn-tos.pstatp.com/obj/ee-appicon/feishu.ico'" class="avatar" />
+        <img :src="$img(user?.avatarUrl || 'https://sf1-ttcdn-tos.pstatp.com/obj/ee-appicon/feishu.ico')" class="avatar" />
         <div class="avatar-edit" @click="toEditAvatar">修改</div>
       </div>
       <h2 class="username">{{ user?.username }}</h2>

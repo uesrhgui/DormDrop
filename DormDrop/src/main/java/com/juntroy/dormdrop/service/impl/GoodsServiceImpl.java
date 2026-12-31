@@ -1,6 +1,7 @@
 package com.juntroy.dormdrop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.juntroy.dormdrop.common.ErrorCode;
@@ -82,8 +83,9 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         goodsQueryWrapper.eq("id", updateRequest.getId());
 
         Goods byId = this.getById(updateRequest.getId());
-        Date goodsTimeByDB = byId.getGoodsTime();
-        Integer goodsShelfByDB = byId.getGoodsShelf();
+        if (byId == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "商品不存在");
+        }
 
         Integer status = updateRequest.getStatus();
         if (status != null) {
@@ -93,27 +95,45 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
             byId.setStatus(status);
         }
 
-        Date goodsTime = updateRequest.getGoodsTime();
-        if (goodsTime !=  null){
-            if (goodsTime.getTime() > System.currentTimeMillis()){
-                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间错误");
+        Boolean hasExpiry = updateRequest.getHasExpiry();
+        if (Boolean.FALSE.equals(hasExpiry)) {
+            byId.setGoodsTime(null);
+            byId.setGoodsShelf(null);
+        } else {
+            boolean expiryChanged = false;
+            Date goodsTime = updateRequest.getGoodsTime();
+            if (goodsTime != null) {
+                if (goodsTime.getTime() > System.currentTimeMillis()) {
+                    throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间错误");
+                }
+                byId.setGoodsTime(goodsTime);
+                expiryChanged = true;
             }
-            byId.setGoodsTime(goodsTime);
-        }
 
-        Integer goodsShelf = updateRequest.getGoodsShelf();
-        if (goodsShelf != null) {
-            if (goodsShelf <= 0){
-                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+            Integer goodsShelf = updateRequest.getGoodsShelf();
+            if (goodsShelf != null) {
+                if (goodsShelf <= 0) {
+                    throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+                }
+                byId.setGoodsShelf(goodsShelf);
+                expiryChanged = true;
             }
-            if (goodsTime != null && isExpired(goodsTime, goodsShelf)){
-                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
-            }else if (goodsTime == null && goodsTimeByDB != null && isExpired(goodsTimeByDB, goodsShelf)){
-                throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+
+            if (Boolean.TRUE.equals(hasExpiry)) {
+                if (byId.getGoodsTime() == null || byId.getGoodsShelf() == null) {
+                    throw new BusinessException(ErrorCode.PARAMS_ERROR, "请同时填写生产日期和保质期");
+                }
+                expiryChanged = true;
             }
-            byId.setGoodsShelf(goodsShelf);
-        } else if (goodsTime != null && isExpired(goodsTime, goodsShelfByDB)){
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+            if (expiryChanged) {
+                if ((byId.getGoodsTime() == null) != (byId.getGoodsShelf() == null)) {
+                    throw new BusinessException(ErrorCode.PARAMS_ERROR, "生产日期和保质期需同时填写或同时不填");
+                }
+                if (byId.getGoodsTime() != null && byId.getGoodsShelf() != null
+                        && isExpired(byId.getGoodsTime(), byId.getGoodsShelf())) {
+                    throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
+                }
+            }
         }
 
         String goodsDesc = updateRequest.getGoodsDesc();
@@ -138,11 +158,32 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         }
 
         int update = goodsMapper.updateById(byId);
+        if (byId.getGoodsTime() == null && byId.getGoodsShelf() == null) {
+            UpdateWrapper<Goods> clearWrapper = new UpdateWrapper<>();
+            clearWrapper.eq("id", byId.getId());
+            clearWrapper.set("goodsTime", null);
+            clearWrapper.set("goodsShelf", null);
+            goodsMapper.update(null, clearWrapper);
+        }
         return update > 0;
     }
 
     @Override
     public Boolean updateTime(UpdateGoodsTimeRequest updateRequest) {
+        if (updateRequest == null || updateRequest.getId() == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品ID不能为空");
+        }
+        Goods byId = this.getById(updateRequest.getId());
+        if (byId == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "商品不存在");
+        }
+        if (Boolean.FALSE.equals(updateRequest.getHasExpiry())) {
+            UpdateWrapper<Goods> clearWrapper = new UpdateWrapper<>();
+            clearWrapper.eq("id", byId.getId());
+            clearWrapper.set("goodsTime", null);
+            clearWrapper.set("goodsShelf", null);
+            return goodsMapper.update(null, clearWrapper) > 0;
+        }
         if (updateRequest.getGoodsTime() == null){
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间错误");
         }
@@ -159,9 +200,6 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         if (isExpired(updateRequest.getGoodsTime(), updateRequest.getGoodsShelf())){
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已过期");
         }
-        QueryWrapper<Goods> goodsQueryWrapper = new QueryWrapper<>();
-        goodsQueryWrapper.eq("id", updateRequest.getId());
-        Goods byId = this.getById(updateRequest.getId());
         byId.setGoodsTime(updateRequest.getGoodsTime());
         byId.setGoodsShelf(updateRequest.getGoodsShelf());
         int update = goodsMapper.updateById(byId);
@@ -236,11 +274,16 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         if (goods.getRemainNum() == null || goods.getRemainNum() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品剩余数量错误");
         }
-        if (goods.getGoodsShelf() == null || goods.getGoodsShelf() <= 0) {
+        boolean hasTime = goods.getGoodsTime() != null;
+        boolean hasShelf = goods.getGoodsShelf() != null;
+        if (hasTime != hasShelf) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "生产日期和保质期需同时填写或同时不填");
+        }
+        if (hasShelf && goods.getGoodsShelf() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
         }
-        if (goods.getGoodsTime() == null) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间不能为空");
+        if (hasTime && goods.getGoodsTime().getTime() > System.currentTimeMillis()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间不能晚于当前时间");
         }
         if (goods.getGoodsClass() == null || goodsclassMapper.selectById(goods.getGoodsClass()) == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
@@ -279,8 +322,16 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         if (goods.getSoldNum() != null && goods.getSoldNum() < 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品已售数错误");
         }
-        if (goods.getGoodsShelf() != null && goods.getGoodsShelf() <= 0) {
+        boolean hasTime = goods.getGoodsTime() != null;
+        boolean hasShelf = goods.getGoodsShelf() != null;
+        if (hasTime != hasShelf) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "生产日期和保质期需同时填写或同时不填");
+        }
+        if (hasShelf && goods.getGoodsShelf() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品保质期错误");
+        }
+        if (hasTime && goods.getGoodsTime().getTime() > System.currentTimeMillis()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品生产时间不能晚于当前时间");
         }
         if (goods.getGoodsClass() != null && goodsclassMapper.selectById(goods.getGoodsClass()) == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "商品分类不存在");
@@ -288,7 +339,15 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods>
         if (goods.getExchangeNote() != null && goods.getExchangeNote().trim().length() > 500) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "换物备注不能超过500个字符");
         }
-        return goodsMapper.updateById(goods) > 0;
+        int update = goodsMapper.updateById(goods);
+        if (goods.getGoodsTime() == null && goods.getGoodsShelf() == null) {
+            UpdateWrapper<Goods> clearWrapper = new UpdateWrapper<>();
+            clearWrapper.eq("id", goods.getId());
+            clearWrapper.set("goodsTime", null);
+            clearWrapper.set("goodsShelf", null);
+            goodsMapper.update(null, clearWrapper);
+        }
+        return update > 0;
     }
 
     @Override

@@ -88,6 +88,7 @@
 import { useRouter } from "vue-router";
 import { ref } from "vue";
 import { showToast } from "vant";
+import { getErrorMessage } from '../utils/error'
 
 const router = useRouter();
 
@@ -142,7 +143,7 @@ const onSubmit = async () => {
       router.push('/login');
     } else {
       // 使用后端返回的description或默认消息
-      showToast(data.description || data.message || '注册失败');
+      showToast(data.description || getErrorMessage(data, '注册失败'));
     }
   } catch (error) {
     console.error('注册失败:', error);
